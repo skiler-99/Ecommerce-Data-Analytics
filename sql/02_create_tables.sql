@@ -7,7 +7,7 @@
 -- MySQL Server: 8.0.44
 -- ========================================================
 
-USE ecommerce_analytics
+USE ecommerce_analytics;
 
 -- ============================================================
 -- 1. CATEGORY TRANSLATION
