@@ -2,47 +2,34 @@
 
 **Project:** E-Commerce Sales Analytics Platform  
 **Dataset:** Brazilian E-Commerce Public Dataset by Olist  
-**Model Type:** Logical Source Data Model  
-**Project Phase:** Data Understanding  
-**Status:** Validation Completed
-
----
+**Model type:** Validated logical processed relational model  
+**Project phase:** Data Cleaning and Preprocessing completed; MySQL design next  
+**Status:** Processed data validated and CSV round-trip verification completed  
+**Implementation status:** Physical MySQL schema and constraints are proposed, not yet deployed.
 
 ## 1. Overview
 
-This document describes the entities, attributes, keys, cardinalities and relationships used in the E-Commerce Sales Analytics Platform.
+This document defines the current entities, table granularity, keys, relationships and analytical join rules of the E-Commerce Sales Analytics Platform. It supersedes the earlier source-only logical model while retaining the original source inventory and important baseline findings for traceability.
 
-The data model was developed after inspecting the dataset structures, validating primary and composite keys, examining foreign-key relationships and conducting detailed data quality assessments.
+The nine original Olist datasets have been cleaned and enriched, and a tenth table, `geolocation_zip_lookup`, has been derived to provide a unique ZIP-level geographical reference. The model preserves transactional records and original business attributes while adding standardized fields, translation provenance, quality flags and analytical eligibility indicators.
 
-The source data model consists of nine datasets covering:
-
-- Customers
-- Orders
-- Order Items
-- Products
-- Sellers
-- Payments
-- Reviews
-- Geolocation
-- Product Category Translation
-
-The model serves as the foundation for data cleaning, relational database implementation, SQL analysis, Python analytics, Power BI dashboards and Streamlit application development.
-
----
+The processed model is the foundation for MySQL implementation, SQL business analysis, Python analytics, Power BI dashboards and the Streamlit application. Detailed column definitions belong in [Processed Schema](processed_schema.md); the methodology and validation findings belong in the [Data Cleaning Report](data_cleaning_report.md).
 
 ## 2. Entity Relationship Diagram
 
+The following Mermaid diagram shows the **processed logical model and proposed database keys**. It includes key and selected business attributes, not every processed column. The complete column inventory is maintained separately in `processed_schema.md` and `processed_schema_metadata.csv`.
+
 ```mermaid
 erDiagram
-
     CUSTOMERS {
         string customer_id PK
         string customer_unique_id
-        int customer_zip_code_prefix
-        string customer_city
+        string customer_zip_prefix_standardized
+        string customer_city_normalized
         string customer_state
+        string geolocation_zip_prefix_standardized FK
+        boolean is_valid_customer_distance_analysis
     }
-
     ORDERS {
         string order_id PK
         string customer_id FK, UK
@@ -52,45 +39,41 @@ erDiagram
         datetime order_delivered_carrier_date
         datetime order_delivered_customer_date
         datetime order_estimated_delivery_date
+        boolean is_valid_delivery_duration
     }
-
     ORDER_ITEMS {
         string order_id PK, FK
         int order_item_id PK
         string product_id FK
         string seller_id FK
         datetime shipping_limit_date
-        float price
-        float freight_value
+        decimal price
+        decimal freight_value
     }
-
     PRODUCTS {
         string product_id PK
-        string product_category_name
-        int product_name_lenght
-        int product_description_lenght
-        int product_photos_qty
-        int product_weight_g
-        int product_length_cm
-        int product_height_cm
-        int product_width_cm
+        string product_category_name FK
+        string product_category_name_english
+        string translation_source
+        int product_name_length
+        int product_description_length
+        boolean is_valid_english_category_analysis
     }
-
     SELLERS {
         string seller_id PK
-        int seller_zip_code_prefix
-        string seller_city
+        string seller_zip_prefix_standardized
+        string seller_city_normalized
         string seller_state
+        string geolocation_zip_prefix_standardized FK
+        boolean is_valid_seller_distance_analysis
     }
-
     PAYMENTS {
         string order_id PK, FK
         int payment_sequential PK
         string payment_type
         int payment_installments
-        float payment_value
+        decimal payment_value
     }
-
     REVIEWS {
         string review_id PK
         string order_id PK, FK
@@ -100,602 +83,390 @@ erDiagram
         datetime review_creation_date
         datetime review_answer_timestamp
     }
-
     GEOLOCATION {
-        int geolocation_zip_code_prefix
+        bigint geolocation_id PK "Planned MySQL-only surrogate"
+        string geolocation_zip_prefix_standardized FK
         float geolocation_lat
         float geolocation_lng
-        string geolocation_city
+        string geolocation_city_normalized
         string geolocation_state
+        boolean is_valid_coordinate_analysis
     }
-
     CATEGORY_TRANSLATION {
         string product_category_name PK
         string product_category_name_english UK
+        string translation_source
+    }
+    GEOLOCATION_ZIP_LOOKUP {
+        string geolocation_zip_prefix_standardized PK
+        string reference_state
+        string reference_city
+        float reference_latitude
+        float reference_longitude
+        int reference_coordinate_count
+        boolean has_geographical_quality_issue
+        boolean is_valid_distance_analysis
     }
 
-    CUSTOMERS ||..|| ORDERS : references
+    CUSTOMERS ||..o| ORDERS : places
     ORDERS ||--o{ ORDER_ITEMS : contains
-    PRODUCTS ||..o{ ORDER_ITEMS : included_in
+    PRODUCTS ||..o{ ORDER_ITEMS : appears_in
     SELLERS ||..o{ ORDER_ITEMS : supplies
     ORDERS ||--o{ PAYMENTS : has
     ORDERS ||--o{ REVIEWS : receives
-
     CATEGORY_TRANSLATION |o..o{ PRODUCTS : translates
-    GEOLOCATION }o..o{ CUSTOMERS : zip_lookup
-    GEOLOCATION }o..o{ SELLERS : zip_lookup
+    GEOLOCATION_ZIP_LOOKUP |o..o{ CUSTOMERS : locates
+    GEOLOCATION_ZIP_LOOKUP |o..o{ SELLERS : locates
+    GEOLOCATION_ZIP_LOOKUP ||..o{ GEOLOCATION : groups
 ```
 
-### 2.1 Diagram Conventions
+### 2.1 Diagram conventions
 
-| Symbol | Meaning |
+| Notation | Meaning |
 |---|---|
 | PK | Primary key |
 | FK | Foreign key |
-| UK | Unique key |
-| Exactly one | Mandatory single entity |
-| Zero or one | Optional single entity |
-| Zero or many | Optional multiple entities |
-| Solid relationship line | Identifying relationship |
-| Dashed relationship line | Non-identifying relationship |
+| UK | Unique key (proposed database constraint where indicated) |
+| `||` | Exactly one |
+| `o|` / `|o` | Zero or one |
+| `o{` / `}o` | Zero or many |
+| Solid line | Identifying relationship: parent key is part of child primary key |
+| Dashed line | Non-identifying relationship |
 
-Multiple PK attributes within an entity represent a composite primary key rather than separate primary keys.
+Multiple PK attributes in an entity represent one composite primary key. Solid/dashed lines do not signify mandatory/optional references; endpoint symbols and FK nullability do.
 
-The Geolocation and Category Translation associations represent logical lookup relationships in the source model and are not currently enforced database foreign-key constraints.
+Customers and Orders are observed to be exactly one-to-one in this dataset. The diagram uses zero-or-one Orders per Customer to show what a proposed `NOT NULL`, `UNIQUE` foreign key on `orders.customer_id` can enforce without additional participation constraints. Each order must reference exactly one customer record.
 
-The diagram represents logical keys and intended relationships. Physical database constraints will be implemented after data cleaning and final non-null key validation.
-
----
+`geolocation_id` is a planned MySQL-only surrogate and does not exist in the processed CSV. Other diagram data types are illustrative logical types; the final SQL types must be checked against actual metadata and values.
 
 ## 3. Entity Inventory and Granularity
 
-| Entity | Records | Attributes | Granularity |
-|---|---:|---:|---|
-| Customers | 99,441 | 5 | One customer record |
-| Orders | 99,441 | 8 | One order |
-| Order Items | 112,650 | 7 | One item within an order |
-| Products | 32,951 | 9 | One product |
-| Sellers | 3,095 | 4 | One seller |
-| Payments | 103,886 | 5 | One payment sequence within an order |
-| Reviews | 99,224 | 7 | One review-order association |
-| Geolocation | 1,000,163 | 5 | One geographical observation |
-| Category Translation | 71 | 2 | One Portuguese-to-English category mapping |
-| **Total** | **1,550,922** | **52** | |
+| Entity / proposed MySQL table | Source rows | Source columns | Processed rows | Processed columns | Granularity |
+|---|---:|---:|---:|---:|---|
+| `customers` | 99,441 | 5 | 99,441 | 34 | One order-associated customer record |
+| `orders` | 99,441 | 8 | 99,441 | 26 | One order |
+| `order_items` | 112,650 | 7 | 112,650 | 8 | One item sequence within an order |
+| `products` | 32,951 | 9 | 32,951 | 26 | One product |
+| `sellers` | 3,095 | 4 | 3,095 | 33 | One seller |
+| `payments` | 103,886 | 5 | 103,886 | 9 | One payment sequence within an order |
+| `reviews` | 99,224 | 7 | 99,224 | 11 | One review-order association |
+| `geolocation` | 1,000,163 | 5 | 738,332 | 15 | One deduplicated geographical observation |
+| `category_translation` | 71 | 2 | 73 | 3 | One Portuguese-to-English category mapping |
+| `geolocation_zip_lookup` | — | — | 19,015 | 29 | One standardized ZIP prefix |
+| **Total** | **1,550,922** | **52** | **1,308,108** | **194** | |
 
-Understanding entity granularity is essential for preventing incorrect joins, duplicate records and inflated analytical metrics.
+The nine cleaned source tables contain 1,289,093 rows and 165 columns. The 261,831 exact geographical duplicates removed and two supplemental translation records added explain the net source reduction of 261,829 records. The derived lookup adds 19,015 rows and 29 columns. All transactional and business entity records were retained. The counts are sums across tables, not unique transactions or distinct features. The planned database-only surrogate is excluded from the 194 processed CSV columns.
 
----
+## 4. Primary, Composite and Unique Keys
 
-## 4. Primary and Composite Key Model
+### 4.1 Key definitions
 
-### 4.1 Entity Key Definitions
+| Table | Proposed primary key | Type | Processed validation |
+|---|---|---|---|
+| `customers` | `customer_id` | Simple | Passed |
+| `orders` | `order_id` | Simple | Passed |
+| `products` | `product_id` | Simple | Passed |
+| `sellers` | `seller_id` | Simple | Passed |
+| `order_items` | `(order_id, order_item_id)` | Composite | Passed |
+| `payments` | `(order_id, payment_sequential)` | Composite | Passed |
+| `reviews` | `(review_id, order_id)` | Composite | Passed |
+| `category_translation` | `product_category_name` | Simple | Passed |
+| `geolocation_zip_lookup` | `geolocation_zip_prefix_standardized` | Simple | Passed |
+| `geolocation` | `geolocation_id` | Proposed surrogate | To be generated in MySQL |
 
-| Entity | Primary Key or Logical Key | Key Type |
-|---|---|---|
-| Customers | customer_id | Single |
-| Orders | order_id | Single |
-| Products | product_id | Single |
-| Sellers | seller_id | Single |
-| Order Items | order_id + order_item_id | Composite |
-| Payments | order_id + payment_sequential | Composite |
-| Reviews | review_id + order_id | Composite |
-| Category Translation | product_category_name | Single |
-| Geolocation | Not established | No unique source key |
+All nine natural key configurations passed uniqueness and non-nullability validation. Geolocation's original observation attributes were checked for duplicate records after deduplication; its ZIP prefix is not unique and must not be used as its primary key.
 
-The raw Geolocation dataset does not contain a unique geographical identifier. Its ZIP prefixes are repeated and cannot be treated as primary keys.
+### 4.2 Composite key rationale
 
-### 4.2 Composite Key Validation
+| Table | Why the composite key is needed | Duplicate combinations |
+|---|---|---:|
+| Order Items | An order may contain multiple item sequences. | 0 |
+| Payments | An order may have multiple payment sequences. | 0 |
+| Reviews | A review identifier may occur with different orders. | 0 |
 
-The uniqueness of the following composite key combinations was validated during data understanding.
+Reviews contain 789 distinct repeated review identifiers and 1,603 records belonging to repeated identifier groups. The combination `(review_id, order_id)` is unique; `review_id` alone is not.
 
-| Entity | Composite Key | Duplicate Combinations | Result |
-|---|---|---:|---|
-| Order Items | order_id, order_item_id | 0 | Unique |
-| Payments | order_id, payment_sequential | 0 | Unique |
-| Reviews | review_id, order_id | 0 | Unique |
+### 4.3 Additional unique constraints
 
-The results confirm that no duplicate composite key combinations were identified.
+- `orders.customer_id`: proposed `UNIQUE NOT NULL`, reflecting the observed order-associated customer cardinality.
+- `category_translation.product_category_name_english`: proposed `UNIQUE NOT NULL`, reflecting the validated English translation uniqueness; confirm SQL collation does not introduce collisions.
+- `customers.customer_unique_id`: **not unique**; use an ordinary index if useful for customer identity analysis.
 
-Key-column nullability will also be verified before enforcing primary-key constraints in MySQL.
+## 5. Foreign Keys and Relationship Cardinality
 
-### 4.3 Order Items Composite Key
+The following ten relationships were validated in the processed DataFrames. SQL constraints remain to be implemented.
 
-```text
-PRIMARY KEY (order_id, order_item_id)
-```
+| Child table | Child FK | Parent table | Parent key | Nullable | Parent : child |
+|---|---|---|---|---|---|
+| `orders` | `customer_id` | `customers` | `customer_id` | No | 1 : 0..1 (observed 1 : 1) |
+| `order_items` | `order_id` | `orders` | `order_id` | No | 1 : 0..many |
+| `order_items` | `product_id` | `products` | `product_id` | No | 1 : 0..many |
+| `order_items` | `seller_id` | `sellers` | `seller_id` | No | 1 : 0..many |
+| `payments` | `order_id` | `orders` | `order_id` | No | 1 : 0..many |
+| `reviews` | `order_id` | `orders` | `order_id` | No | 1 : 0..many |
+| `products` | `product_category_name` | `category_translation` | `product_category_name` | Yes | 0..1 : 0..many |
+| `customers` | `geolocation_zip_prefix_standardized` | `geolocation_zip_lookup` | `geolocation_zip_prefix_standardized` | Yes | 0..1 : 0..many |
+| `sellers` | `geolocation_zip_prefix_standardized` | `geolocation_zip_lookup` | `geolocation_zip_prefix_standardized` | Yes | 0..1 : 0..many |
+| `geolocation` | `geolocation_zip_prefix_standardized` | `geolocation_zip_lookup` | `geolocation_zip_prefix_standardized` | No | 1 : 0..many |
 
-An order may contain multiple items. Therefore, `order_id` alone cannot uniquely identify an order-item record.
+The parent cardinality indicates the number of parent records each child can reference; the child cardinality indicates the number of children a parent can have. The lookup-to-detail Geolocation relationship has at least one observation per lookup ZIP in the current data, although a conventional FK does not enforce minimum child participation.
 
-The combination of order identifier and item sequence uniquely identifies each order item.
+### 5.1 Referential integrity results
 
-### 4.4 Payments Composite Key
+| Child → parent | Child records | Matched | Missing optional FK | Orphans |
+|---|---:|---:|---:|---:|
+| Orders → Customers | 99,441 | 99,441 | 0 | 0 |
+| Order Items → Orders | 112,650 | 112,650 | 0 | 0 |
+| Order Items → Products | 112,650 | 112,650 | 0 | 0 |
+| Order Items → Sellers | 112,650 | 112,650 | 0 | 0 |
+| Payments → Orders | 103,886 | 103,886 | 0 | 0 |
+| Reviews → Orders | 99,224 | 99,224 | 0 | 0 |
+| Products → Category Translation | 32,951 | 32,341 | 610 | 0 |
+| Customers → ZIP Lookup | 99,441 | 99,163 | 278 | 0 |
+| Sellers → ZIP Lookup | 3,095 | 3,088 | 7 | 0 |
+| Geolocation → ZIP Lookup | 738,332 | 738,332 | 0 | 0 |
+| **Total relationship checks** | **1,514,320** | **1,513,425** | **895** | **0** |
 
-```text
-PRIMARY KEY (order_id, payment_sequential)
-```
+All seven mandatory relationships and all three optional relationships passed. The six original core relationships retain 100% coverage. Missing optional references are legitimate SQL NULL candidates, not orphan keys. Complete FK coverage does not require every parent to have a child. These totals count checks across relationships, so a child row can contribute more than once.
 
-An order may contain multiple payment records.
-
-The combination of order identifier and payment sequence uniquely identifies each payment record.
-
-### 4.5 Reviews Composite Key
-
-```text
-PRIMARY KEY (review_id, order_id)
-```
-
-Individual review identifiers are not unique in the source dataset.
-
-The assessment identified:
-
-- 789 distinct repeated review identifiers.
-- 1,603 records belonging to repeated review identifier groups.
-- Zero duplicate review-order key combinations.
-
-Therefore, the combination of review identifier and order identifier is used as the logical composite key.
-
----
-
-## 5. Validated Core Relationships
-
-| Parent Entity | Child Entity | Join Attribute | Relationship | FK Match Rate |
-|---|---|---|---|---:|
-| Customers | Orders | customer_id | 1 : 1 | 100% |
-| Orders | Order Items | order_id | 1 : Many | 100% |
-| Products | Order Items | product_id | 1 : Many | 100% |
-| Sellers | Order Items | seller_id | 1 : Many | 100% |
-| Orders | Payments | order_id | 1 : Many | 100% |
-| Orders | Reviews | order_id | 1 : Many | 100% |
-
-All six core foreign-key relationships achieved complete matching coverage during the original referential integrity assessment.
-
-The Customers-to-Orders relationship was subsequently confirmed as one-to-one through additional customer identifier uniqueness validation.
-
----
-
-## 6. Referential Integrity Findings
-
-The six validated core relationships achieved a 100% foreign-key match rate.
-
-This confirms that:
-
-- Every order references an existing customer record.
-- Every order item references an existing order.
-- Every order item references an existing product.
-- Every order item references an existing seller.
-- Every payment references an existing order.
-- Every review references an existing order.
-
-No orphan foreign-key records were identified in these six validated relationships.
-
-However, complete foreign-key coverage does not mean that every parent record necessarily has a corresponding child record.
-
-Lookup relationships involving Geolocation and Category Translation contain incomplete matching coverage and require separate handling.
-
----
-
-## 7. Customer Identity and Cardinality Model
-
-### 7.1 Customer Identifier Definitions
-
-The Customers dataset contains two distinct customer identifiers.
+## 6. Customer Identity and Cardinality Model
 
 | Attribute | Purpose |
 |---|---|
-| customer_id | Identifies the customer record associated with an order |
-| customer_unique_id | Identifies a customer across multiple purchases |
+| `customer_id` | Identifies the customer record associated with an order and joins Customers to Orders |
+| `customer_unique_id` | Identifies a customer across purchases; used for repeat purchase, segmentation, retention and RFM analysis |
 
-The `customer_id` attribute is used to join Customers and Orders.
-
-The `customer_unique_id` attribute is used for customer behavior analysis, customer segmentation and repeat purchase identification.
-
-### 7.2 Customer Cardinality Validation
-
-| Validation Metric | Result |
+| Validation metric | Result |
 |---|---:|
-| Total customer records | 99,441 |
+| Customer records | 99,441 |
 | Unique customer IDs | 99,441 |
 | Unique customer identities | 96,096 |
 | Unique customer IDs in Orders | 99,441 |
 | Repeated customer IDs in Orders | 0 |
-| Observed Customers-to-Orders relationship | 1 : 1 |
-
-Both Customers and Orders contain 99,441 unique customer identifiers.
-
-No repeated customer identifiers were identified in the Orders dataset.
-
-Combined with complete foreign-key coverage, these findings confirm an observed one-to-one relationship through `customer_id`.
-
-### 7.3 Customer Identity Relationship
-
-A customer identity can be associated with multiple customer records across different purchases.
-
-```text
-Customer Identity
-(customer_unique_id)
-         |
-         | One-to-Many
-         |
-    +----+----+
-    |         |
-Customer    Customer
-Record A    Record B
-    |         |
-    | 1:1     | 1:1
-    |         |
- Order A    Order B
-```
-
-The dataset contains 3,345 additional customer-record occurrences beyond the first occurrence of each unique customer identity.
-
-This difference does not directly represent the number of repeat customers, because individual customers may make more than two purchases.
-
-### 7.4 Analytical Applications
-
-The customer identity model supports:
-
-- Unique customer counts.
-- Repeat purchase analysis.
-- Customer retention analysis.
-- Customer segmentation.
-- Customer lifetime value estimation.
-- Customer purchase frequency analysis.
-- RFM analysis.
-
----
-
-## 8. Detailed Core Relationships
-
-### 8.1 Customers and Orders
-
-```text
-CUSTOMERS (1) ────────── (1) ORDERS
-```
-
-Each customer record is associated with one order in the observed source dataset.
-
-**Join attribute:** customer_id
-
-### 8.2 Orders and Order Items
-
-```text
-ORDERS (1) ──────────< ORDER_ITEMS (Many)
-```
-
-An order can contain multiple order-item records.
-
-**Join attribute:** order_id
-
-### 8.3 Products and Order Items
-
-```text
-PRODUCTS (1) ──────────< ORDER_ITEMS (Many)
-```
-
-A product can appear in multiple order-item records.
-
-**Join attribute:** product_id
-
-### 8.4 Sellers and Order Items
-
-```text
-SELLERS (1) ──────────< ORDER_ITEMS (Many)
-```
-
-A seller can supply multiple order items across different orders.
-
-**Join attribute:** seller_id
-
-### 8.5 Orders and Payments
-
-```text
-ORDERS (1) ──────────< PAYMENTS (Many)
-```
-
-An order can have multiple associated payment records.
-
-**Join attribute:** order_id
-
-### 8.6 Orders and Reviews
-
-```text
-ORDERS (1) ──────────< REVIEWS (Many)
-```
-
-An order can have zero, one or multiple associated review records.
-
-**Join attribute:** order_id
-
----
-
-## 9. Product Category Translation Relationship
-
-The Products dataset is associated with Category Translation through the original Portuguese category name.
-
-```text
-CATEGORY_TRANSLATION (1) ──────────< PRODUCTS (Many)
-```
-
-A product may have no matching translation because its category is missing or absent from the translation table.
-
-### 9.1 Join Attributes
-
-```text
-products.product_category_name
-    → category_translation.product_category_name
-```
-
-### 9.2 Translation Coverage Validation
-
-| Validation Metric | Result |
-|---|---:|
-| Unique non-missing product categories | 73 |
-| Available category translations | 71 |
-| Matched categories | 71 |
-| Untranslated categories | 2 |
-| Unused translations | 0 |
-| Category translation coverage | 97.26% |
-| Duplicate Portuguese categories | 0 |
-| Duplicate English categories | 0 |
-
-Both Portuguese and English category names are unique in the source translation dataset.
-
-### 9.3 Untranslated Categories
-
-| Portuguese Category | Proposed English Translation |
-|---|---|
-| pc_gamer | gaming_pc |
-| portateis_cozinha_e_preparadores_de_alimentos | portable_kitchen_appliances_and_food_processors |
-
-The untranslated categories affect:
-
-- 13 products.
-- 24 order-item records.
-- 22 unique orders.
-- R$ 5,514.48 in recorded item sales value.
-
-The proposed translations will be documented and introduced during data cleaning.
-
-### 9.4 Join Strategy
-
-A left join from Products to Category Translation should be used to prevent product record loss.
-
-Missing product categories and untranslated categories must be handled separately.
-
----
-
-## 10. Geolocation Relationships
-
-The Geolocation dataset provides geographical information for Customers and Sellers.
-
-It supports location-based business analysis, geographical visualizations and approximate delivery distance estimation.
-
-### 10.1 Customer Geolocation Association
-
-```text
-customers.customer_zip_code_prefix
-    → geolocation.geolocation_zip_code_prefix
-```
-
-### 10.2 Seller Geolocation Association
-
-```text
-sellers.seller_zip_code_prefix
-    → geolocation.geolocation_zip_code_prefix
-```
-
-### 10.3 Raw Geolocation Characteristics
-
-| Validation Metric | Result |
-|---|---:|
-| Total geographical observations | 1,000,163 |
-| Unique ZIP prefixes | 19,015 |
-| Redundant exact duplicate records | 261,831 |
-| Brazilian state codes | 27 |
-| ZIP prefixes with conflicting states | 8 |
-| ZIP prefixes with multiple normalized city names | 549 |
-| Suspicious coordinate records | 31 |
-| Identified geographical exception records | 11 |
-
-The raw Geolocation dataset contains multiple observations for individual ZIP prefixes.
-
-Consequently, ZIP prefixes cannot be treated as unique primary keys in the raw dataset.
-
-### 10.4 Geographical Coverage Validation
-
-| Validation Metric | Customers | Sellers |
-|---|---:|---:|
-| Unique ZIP prefixes | 14,994 | 2,246 |
-| Matched unique ZIP prefixes | 14,837 | 2,239 |
-| Unmatched unique ZIP prefixes | 157 | 7 |
-| Records without ZIP coverage | 278 | 7 |
-| ZIP-state mismatches | 0 | 35 |
-| Additional city mismatches | 24 | 90 |
-| Fully matched location records | 99,139 | 2,963 |
-| Record-level ZIP coverage | 99.72% | 99.77% |
-| Complete location match rate | 99.70% | 95.74% |
-
-### 10.5 Geographical Relationship Limitations
-
-Direct joins between raw Geolocation and Customers or Sellers can multiply records because ZIP prefixes are not unique.
-
-Additionally:
-
-- Some customer and seller ZIP prefixes have no corresponding geographical observations.
-- Some ZIP prefixes are associated with conflicting states.
-- City names contain textual and administrative naming variations.
-- Some geographical coordinates are suspicious.
-- Cross-dataset geographical agreement does not independently establish location accuracy.
-
-These limitations must be considered before using the dataset for location-based analysis.
-
-### 10.6 Proposed Processed Geolocation Model
-
-A validated geographical lookup will be developed during the data cleaning phase.
+| Observed Customers–Orders cardinality | 1 : 1 |
+| Additional customer-record occurrences beyond first per identity | 3,345 |
 
 ```mermaid
 flowchart TD
+    A[Customer identity: customer_unique_id] --> B[Customer record A: customer_id]
+    A --> C[Customer record B: customer_id]
+    B --> D[Order A]
+    C --> E[Order B]
+```
 
-    A[Raw Geolocation Dataset]
-    B[Duplicate Handling]
-    C[Coordinate Validation]
-    D[City and State Standardization]
-    E[Geographical Aggregation]
-    F[Processed Geolocation Lookup]
-    G[Customers]
-    H[Sellers]
+The identity node is conceptual, not a separate processed table. The 3,345 additional occurrences do not equal the number of repeat customers because a customer may make more than two purchases. Use distinct `customer_unique_id` values for customer counts and `order_id` for order counts.
 
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
+## 7. Product Category Translation Model
+
+Products reference Category Translation through the original Portuguese `product_category_name`. The enrichment was a validated many-to-one left join.
+
+| Metric | Source | Processed |
+|---|---:|---:|
+| Known non-missing product categories | 73 | 73 |
+| Translation records | 71 | 73 |
+| Untranslated known categories | 2 | 0 |
+| Category-level translation coverage | 97.2603% | 100% |
+| Unused mappings | 0 | 0 |
+| Duplicate Portuguese / English names | 0 / 0 | 0 / 0 |
+
+| Portuguese category | Supplemental English mapping |
+|---|---|
+| `pc_gamer` | `gaming_pc` |
+| `portateis_cozinha_e_preparadores_de_alimentos` | `portable_kitchen_appliances_and_food_processors` |
+
+The two supplemental mappings affect 13 products, 24 order items, 22 unique orders and R$5,514.48 of recorded item value. They are project-defined, not official Olist translations. The `translation_source` attribute distinguishes `olist_original` from `manual_supplement`.
+
+Of 32,951 products, 32,328 use original mappings, 13 use supplemental mappings and 610 have missing original categories. English category analysis is available for 32,341 products (98.1488%). A missing category is not the same as an untranslated known category. The missing category FK and its enriched values remain NULL in the proposed database; a reporting-layer label such as Unknown Category may be used without changing the source record.
+
+## 8. Geographical Reference Architecture
+
+### 8.1 Source model versus processed model
+
+The raw Geolocation table contains repeated ZIP prefixes, so a direct join from Customers or Sellers to raw geographical observations may multiply business records. The processed model uses a unique ZIP lookup instead.
+
+```mermaid
+flowchart TD
+    A[Raw Geolocation: 1000163 observations] --> B[Remove exact duplicates]
+    B --> C[Standardize ZIP and normalize city]
+    C --> D[Screen coordinates and flag ambiguity]
+    D --> E[Processed Geolocation: 738332 observations]
+    E --> F[Dominant state and city selection]
+    F --> G[Median reference coordinates and dispersion]
+    G --> H[ZIP Lookup: 19015 unique prefixes]
+    H --> I[Customers: many-to-one left join]
+    H --> J[Sellers: many-to-one left join]
+```
+
+The detailed table retains 738,332 observations after exact duplicate removal. The ZIP lookup selects a dominant state and normalized city within that state, then derives median latitude and longitude using screened observations consistent with the selected state and city. Unresolved ties remain flagged. Reference agreement, coordinate support and Haversine-based dispersion are recorded.
+
+| Processed reference metric | Result |
+|---|---:|
+| Unique ZIP prefixes | 19,015 |
+| ZIP state conflicts | 8 |
+| ZIP city ambiguities | 547 |
+| Unresolved city ties | 39 |
+| ZIPs without reference coordinates | 43 |
+| Suspicious detailed coordinates | 27 |
+| Distance-eligible ZIPs | 15,398 |
+| Distance-ineligible ZIPs | 3,617 |
+
+### 8.2 Geographical FK strategy
+
+| Entity | Original standardized ZIP (retained) | Matched FK to ZIP Lookup |
+|---|---|---|
+| Customers | `customer_zip_prefix_standardized` | `geolocation_zip_prefix_standardized` (nullable) |
+| Sellers | `seller_zip_prefix_standardized` | `geolocation_zip_prefix_standardized` (nullable) |
+| Geolocation | `geolocation_zip_prefix_standardized` | Same attribute (mandatory) |
+
+Unmatched original ZIP values must not be subjected to a strict FK to the lookup. Instead, Customers and Sellers use the nullable matched reference key, retaining their original ZIP, city and state attributes even when no reference exists. Enriched reference attributes are derived from the lookup, not independently verified business locations.
+
+### 8.3 Geographical coverage and eligibility
+
+| Metric | Customers | Sellers |
+|---|---:|---:|
+| Total records | 99,441 | 3,095 |
+| Matched ZIP references | 99,163 | 3,088 |
+| Unmatched ZIP references | 278 | 7 |
+| State disagreements | 0 | 35 |
+| City disagreements (with available matching states) | 195 | 99 |
+| Matched records without reference coordinates | 27 | 0 |
+| Combined geographical quality issues | 13,471 | 386 |
+| State-analysis eligible | 99,441 | 3,095 |
+| City-analysis eligible | 98,942 | 2,954 |
+| Map-analysis eligible | 98,867 | 2,953 |
+| Distance-analysis eligible | 88,232 | 2,749 |
+
+The original Data Understanding assessment recorded 24 additional customer city disagreements and 90 seller city disagreements under its raw-reference matching method. These historical counts are not directly comparable to the processed dominant-reference method. The current table supersedes them for analytical use, without changing original geographical values.
+
+### 8.4 Reliability rules and limitations
+
+A ZIP is distance-eligible only when reference coordinates exist, no state conflict or unresolved state/city tie applies, at least three observations support its coordinates, coordinate support is at least 80%, median dispersion is at most 2 km, 95th-percentile dispersion is at most 10 km and maximum dispersion is at most 25 km. These are project-defined screening rules; see the cleaning report for their derivation.
+
+State eligibility checks valid recorded Brazilian state codes, not verified accuracy. City eligibility also requires matched ZIP and agreement of normalized city and state with available references. Map eligibility additionally requires reference coordinates and no ZIP state conflict. Distance eligibility adds the lookup reliability rule. A quality flag is not a confirmed location error.
+
+ZIP reference coordinates approximate areas, not exact customer or seller addresses. Haversine distance estimates straight-line separation, not road distance, shipping route or carrier travel distance. For item-level distance analysis, join Order Items to Orders, Customers and Sellers and require both entity distance eligibility flags. Orders with multiple sellers may have different item-level distances; define aggregation explicitly.
+
+## 9. Analytical Join Strategy
+
+### 9.1 Granularity and join fanout
+
+Orders, Order Items, Payments and Reviews have different grains. Directly joining one order with three items, two payment records and two review records on `order_id` produces 3 × 2 × 2 = 12 rows. Summing the resulting monetary values or counting review rows would inflate metrics.
+
+```mermaid
+flowchart TD
+    A[Order Items] --> B[Aggregate by order_id]
+    C[Payments] --> D[Aggregate by order_id]
+    E[Reviews] --> F[Aggregate by order_id as needed]
+    B --> G[Orders: one row per order]
+    D --> G
     F --> G
-    F --> H
+    G --> H[Order-level analytical dataset]
 ```
 
-The proposed lookup should contain no more than one selected geographical mapping per ZIP prefix, with unresolved ambiguities documented or flagged.
+Aggregate each child table to the intended analysis grain before joining. Start from Orders and use left joins when all orders must be retained. Validate cardinality and compare monetary totals before and after joining. For product or seller analysis, retain item grain and avoid attaching an entire order's payment value to every item or seller without an explicitly documented allocation rule. Use the unique ZIP lookup rather than joining business records to detailed Geolocation on repeated ZIP values.
 
-Its final structure and aggregation strategy will be determined during data cleaning.
+### 9.2 Financial interpretation
 
----
+All recorded item prices, freight charges and payment values were preserved at record and aggregate levels. Order-level reconciliation aggregates items and payments separately and compares recorded payment totals with item price plus freight. A source discrepancy is not evidence of a cleaning-induced change. Recorded values across all statuses are not automatically realized revenue, profit or net sales; KPI definitions must specify status and eligibility filters.
 
-## 11. Analytical Join Strategy
+### 9.3 Business analytical model
 
-### 11.1 Granularity Considerations
+| Analytical domain | Primary tables | Grain / guardrail |
+|---|---|---|
+| Sales and product analysis | Orders, Order Items, Products, Category Translation | Item grain for category sales; distinct orders where required |
+| Customer behavior and RFM | Customers, Orders, aggregated Order Items or Payments | Customer identity via `customer_unique_id` |
+| Seller performance | Sellers, Order Items, Orders | Seller-item grain; avoid duplicated order totals |
+| Payment analysis | Payments, Orders | Payment sequence or pre-aggregated order grain |
+| Delivery performance | Orders, Customers, Sellers, ZIP Lookup | Order duration versus item-seller distance; use eligibility flags |
+| Customer satisfaction | Reviews, Orders | Review-order grain; aggregate reviews before joining to items |
+| Geographical analysis | ZIP Lookup, Customers, Sellers, Geolocation | Unique lookup for business joins; detail for coordinate quality |
 
-The transactional datasets operate at different levels of granularity.
+Quality and eligibility flags should be applied per metric rather than used to delete records globally. For on-time delivery analysis, compare delivery and estimated delivery calendar dates when the metric is defined at date grain. The Power BI fact/dimension model and analytical views will be designed separately.
 
-| Dataset | Granularity |
+## 10. Proposed MySQL Physical Model
+
+### 10.1 Data types and constraints
+
+Use InnoDB and a consistent `utf8mb4` character set and appropriate collation. The following are initial design conventions, not executable DDL or verified server settings.
+
+| Attribute type | Proposed SQL representation | Implementation consideration |
+|---|---|---|
+| Olist identifiers | `CHAR(32)` | Verify identifier lengths, compatible collation and matching FK types |
+| Standardized ZIP prefixes | `CHAR(5)` | Preserve leading zeros; allow NULL for unmatched reference FK only where appropriate |
+| Monetary fields | Fixed-point `DECIMAL(p,2)` | Select precision from actual values; reconcile with processed schema recommendations before DDL |
+| Coordinates and dispersion | `DOUBLE` | Preserve useful numeric precision |
+| Timestamps | `DATETIME` | Preserve observed precision and legitimate missing timestamps |
+| Boolean flags | `BOOLEAN` | Map True/False to 1/0; preserve nullable reference flags |
+| Counts and sequences | `INT` or `BIGINT` | Verify observed ranges and nullability |
+| Names and categories | `VARCHAR(n)` | Determine lengths from actual values and use compatible FK definitions |
+| Review text | `TEXT` or larger if required | Verify byte lengths and preserve Unicode, quotes and newlines |
+| Geolocation surrogate | `BIGINT AUTO_INCREMENT PRIMARY KEY` | Database-generated; not loaded from CSV |
+
+The earlier model proposed `DECIMAL(12,2)`; the final precision should be selected consistently with the actual processed schema and observed values. Observed absence of missing values alone does not establish a business-required `NOT NULL` constraint. Primary keys must be non-null, mandatory FKs must be non-null, and optional FKs must accept NULL. Do not impose blanket non-nullability on reference or quality attributes.
+
+Reference columns duplicated in enriched tables are intentional analytical snapshots. Keep them consistent with their parent tables on future refreshes; a FK alone cannot validate all copied attributes. Prefer a documented refresh process rather than independently editing derived fields.
+
+### 10.2 Proposed referential actions
+
+Use restrictive parent-delete and key-update behavior initially, rather than automatic cascading deletions of transactional history. Nullable relationships can be populated with NULL for unmatched records at ingestion. Any later use of `SET NULL` or cascading updates must be an explicit design choice, including handling of copied reference attributes. Final referential actions will be recorded in the SQL schema.
+
+### 10.3 Ingestion order
+
+| Order | Table | Depends on |
+|---:|---|---|
+| 1 | `category_translation` | — |
+| 2 | `geolocation_zip_lookup` | — |
+| 3 | `customers` | ZIP Lookup (optional) |
+| 4 | `sellers` | ZIP Lookup (optional) |
+| 5 | `products` | Category Translation (optional) |
+| 6 | `geolocation` | ZIP Lookup |
+| 7 | `orders` | Customers |
+| 8 | `order_items` | Orders, Products, Sellers |
+| 9 | `payments` | Orders |
+| 10 | `reviews` | Orders |
+
+This sequence respects parent-before-child dependencies and permits foreign-key checking during ingestion. The processed CSVs are the import inputs; raw datasets remain unchanged. Parse ZIPs as strings, missing values as SQL NULL where applicable, and Boolean text as valid SQL Boolean values. Use a CSV-aware loader for quoted and multiline review text. Generate the Geolocation surrogate in MySQL instead of adding it to the verified CSVs.
+
+### 10.4 Indexing strategy
+
+Primary and unique keys provide key indexes; ensure foreign-key columns have suitable indexes, accounting for composite index leftmost columns. Candidate analytical indexes include `orders.order_purchase_timestamp`, `orders.order_status`, `customers.customer_unique_id`, customer/seller state and product category. Reviews may need an order-based index because its composite PK starts with `review_id`. Evaluate candidates using actual query patterns and execution plans; avoid redundant indexes.
+
+### 10.5 Database implementation acceptance checks
+
+Before declaring the physical model complete, verify column compatibility, table counts, key uniqueness, referential integrity, nullable references, monetary totals, ZIP formatting, timestamp and Boolean conversions, Unicode text and representative analytical joins. Confirm the imported data reconciles with the verified CSVs. Document actual DDL, indexes, load procedures and validation results in the MySQL phase.
+
+## 11. Model Validation and Current Status
+
+| Validation area | Result |
 |---|---|
-| Orders | Order level |
-| Order Items | Item level |
-| Payments | Payment sequence level |
-| Reviews | Review-order association level |
-| Customers | Customer record level |
-| Products | Product level |
-| Sellers | Seller level |
-| Geolocation | Geographical observation level |
-| Category Translation | Category level |
+| Source entities / columns documented | 9 / 52 |
+| Processed tables / CSV columns | 10 / 194 |
+| Total processed rows | 1,308,108 |
+| Natural primary-key configurations validated | 9 (6 simple, 3 composite) |
+| Detailed Geolocation surrogate key | Planned in MySQL |
+| Foreign-key relationships validated | 10 (7 mandatory, 3 optional) |
+| Missing mandatory FKs / orphan references | 0 / 0 |
+| Missing optional FKs | 895 |
+| Customers–Orders observed cardinality | 1 : 1 |
+| Known category translation coverage | 100% |
+| Record-level and aggregate financial integrity | Passed |
+| Geographical and category attribute consistency | Passed |
+| Exported CSV round-trip verification | 10 / 10 passed |
+| Logical processed model | Completed |
+| Physical MySQL constraints and imported-data validation | Pending implementation |
 
-Joining datasets with different granularities requires careful consideration of relationship cardinality.
+The model satisfies the implemented notebook quality rules. This does not imply all source anomalies were corrected, all geographical estimates are accurate, or database constraints are already enforced.
 
-### 11.2 Record Multiplication Risk
+## 12. Conclusion and Supporting Documentation
 
-Consider an order containing:
+The validated processed model preserves the original core business relationships while resolving incomplete category translation coverage and replacing non-unique geographical lookup joins with a unique ZIP reference. Its ten-table architecture is ready for relational database design and ingestion. The next phase will implement the physical MySQL schema and validate actual database contents before SQL business analysis.
 
-- Three order items.
-- Two payment records.
-- Two review records.
-
-Joining these datasets directly using `order_id` may produce:
-
-```text
-3 order items × 2 payments × 2 reviews = 12 rows
-```
-
-This can result in:
-
-- Inflated sales totals.
-- Inflated payment totals.
-- Incorrect order counts.
-- Incorrect average order values.
-- Distorted customer satisfaction metrics.
-
-### 11.3 Recommended Analytical Practices
-
-- Define the required analytical granularity before joining.
-- Aggregate child datasets to the required level where appropriate.
-- Validate join cardinality.
-- Compare record counts before and after joins.
-- Verify financial totals before and after joins.
-- Use distinct counts for unique orders and customers.
-- Use left joins when preserving unmatched business records is necessary.
-- Avoid direct joins with non-unique geographical lookup attributes.
-
----
-
-## 12. Business Analytical Model
-
-The source data model supports the following analytical domains.
-
-| Analytical Domain | Primary Entities |
-|---|---|
-| Sales Analysis | Orders, Order Items, Products |
-| Customer Analysis | Customers, Orders, Order Items |
-| Seller Performance | Sellers, Order Items, Orders |
-| Payment Analysis | Payments, Orders |
-| Delivery Performance | Orders, Customers, Sellers, Geolocation |
-| Product Category Analysis | Products, Category Translation, Order Items |
-| Customer Satisfaction | Reviews, Orders |
-| Geographical Analysis | Geolocation, Customers, Sellers |
-
-The analytical model will be further refined after data cleaning and database implementation.
-
----
-
-## 13. Future Physical Database Model
-
-The current document represents the logical source data model rather than the final physical database schema.
-
-The MySQL implementation will be developed after data cleaning and preprocessing.
-
-Planned database modeling activities include:
-
-- Selecting appropriate SQL data types.
-- Enforcing validated primary-key constraints.
-- Enforcing composite primary-key constraints.
-- Validating key-column nullability.
-- Implementing foreign-key relationships.
-- Creating appropriate unique constraints.
-- Designing indexes for frequently queried attributes.
-- Using fixed-precision decimal types for monetary attributes.
-- Preserving leading zeros in postal code prefixes.
-- Developing processed geographical lookup tables.
-- Creating analytical views and derived metrics.
-- Evaluating fact and dimension tables for business intelligence.
-
-The physical schema and Power BI data model will be documented separately when implemented.
-
----
-
-## 14. Data Model Validation Summary
-
-| Validation Area | Result |
-|---|---|
-| Source entities documented | 9 |
-| Source attributes documented | 52 |
-| Core foreign-key relationships validated | 6 |
-| Core foreign-key match rate | 100% |
-| Orphan records in validated core relationships | 0 |
-| Customers-to-Orders cardinality | 1 : 1 |
-| Duplicate Order Items composite keys | 0 |
-| Duplicate Payments composite keys | 0 |
-| Duplicate Reviews composite keys | 0 |
-| Category translation coverage | 97.26% |
-| Raw Geolocation key uniqueness | Not established |
-| Logical source model documentation | Completed |
-
----
-
-## 15. Conclusion
-
-The E-Commerce Sales Analytics Platform source data model has been documented and validated across all nine datasets.
-
-The assessment confirmed complete foreign-key coverage across six core relationships, unique composite key combinations and an observed one-to-one relationship between Customers and Orders through `customer_id`.
-
-Additional lookup relationships involving Geolocation and Category Translation were investigated, revealing geographical inconsistencies and incomplete translation coverage.
-
-These findings establish the foundation for the data cleaning phase and subsequent implementation of a reliable relational database and analytical platform.
-
----
-
-## 16. Supporting Documentation
-
-- [Data Dictionary](data_dictionary.md)
-- [Data Quality Assessment Report](data_quality_report.md)
+- [Original Data Dictionary](data_dictionary.md)
+- [Source Data Quality Assessment Report](data_quality_report.md)
+- [Data Cleaning and Preprocessing Report](data_cleaning_report.md)
+- [Processed Schema](processed_schema.md)
+- [Processed Schema Metadata](processed_schema_metadata.csv)
 - [Data Understanding Notebook](../notebooks/01_data_understanding.ipynb)
+- [Data Cleaning Notebook](../notebooks/02_data_cleaning.ipynb)
 
----
-
-*This document will be maintained throughout the project to reflect changes in database structure, analytical relationships and processed data models.*
+*Maintain this document as the logical model evolves. Record implemented MySQL definitions separately and update this model when validated relationships or analytical grain change.*

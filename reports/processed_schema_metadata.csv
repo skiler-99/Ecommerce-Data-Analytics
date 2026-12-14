@@ -1,0 +1,195 @@
+Dataset,Column_Position,Column_Name,Pandas_Data_Type,Missing_Values,Contains_Missing_Values
+Orders,1,order_id,str,0,False
+Orders,2,customer_id,str,0,False
+Orders,3,order_status,str,0,False
+Orders,4,order_purchase_timestamp,datetime64[us],0,False
+Orders,5,order_approved_at,datetime64[us],160,True
+Orders,6,order_delivered_carrier_date,datetime64[us],1783,True
+Orders,7,order_delivered_customer_date,datetime64[us],2965,True
+Orders,8,order_estimated_delivery_date,datetime64[us],0,False
+Orders,9,flag_approval_before_purchase,bool,0,False
+Orders,10,flag_carrier_before_approval,bool,0,False
+Orders,11,flag_delivery_before_carrier,bool,0,False
+Orders,12,flag_delivery_before_purchase,bool,0,False
+Orders,13,has_temporal_anomaly,bool,0,False
+Orders,14,flag_missing_approval,bool,0,False
+Orders,15,flag_missing_carrier,bool,0,False
+Orders,16,flag_missing_delivery,bool,0,False
+Orders,17,has_missing_timestamp,bool,0,False
+Orders,18,flag_delivered_missing_approval,bool,0,False
+Orders,19,flag_delivered_missing_carrier,bool,0,False
+Orders,20,flag_delivered_missing_delivery,bool,0,False
+Orders,21,has_unexpected_missing_timestamp,bool,0,False
+Orders,22,is_valid_approval_duration,bool,0,False
+Orders,23,is_valid_shipping_duration,bool,0,False
+Orders,24,is_valid_transit_duration,bool,0,False
+Orders,25,is_valid_delivery_duration,bool,0,False
+Orders,26,is_valid_on_time_analysis,bool,0,False
+Order Items,1,order_id,str,0,False
+Order Items,2,order_item_id,int64,0,False
+Order Items,3,product_id,str,0,False
+Order Items,4,seller_id,str,0,False
+Order Items,5,shipping_limit_date,datetime64[us],0,False
+Order Items,6,price,float64,0,False
+Order Items,7,freight_value,float64,0,False
+Order Items,8,flag_zero_freight,bool,0,False
+Payments,1,order_id,str,0,False
+Payments,2,payment_sequential,int64,0,False
+Payments,3,payment_type,str,0,False
+Payments,4,payment_installments,int64,0,False
+Payments,5,payment_value,float64,0,False
+Payments,6,flag_zero_payment,bool,0,False
+Payments,7,flag_zero_installments,bool,0,False
+Payments,8,flag_undefined_payment_type,bool,0,False
+Payments,9,has_payment_quality_issue,bool,0,False
+Reviews,1,review_id,str,0,False
+Reviews,2,order_id,str,0,False
+Reviews,3,review_score,int64,0,False
+Reviews,4,review_comment_title,str,87656,True
+Reviews,5,review_comment_message,str,58247,True
+Reviews,6,review_creation_date,datetime64[us],0,False
+Reviews,7,review_answer_timestamp,datetime64[us],0,False
+Reviews,8,has_review_title,bool,0,False
+Reviews,9,has_review_message,bool,0,False
+Reviews,10,has_written_feedback,bool,0,False
+Reviews,11,flag_repeated_review_id,bool,0,False
+Customers,1,customer_id,str,0,False
+Customers,2,customer_unique_id,str,0,False
+Customers,3,customer_zip_code_prefix,int64,0,False
+Customers,4,customer_city,str,0,False
+Customers,5,customer_state,str,0,False
+Customers,6,customer_zip_prefix_standardized,string,0,False
+Customers,7,customer_city_normalized,str,0,False
+Customers,8,geolocation_zip_prefix_standardized,string,278,True
+Customers,9,reference_state,str,278,True
+Customers,10,reference_city,str,304,True
+Customers,11,reference_latitude,float64,305,True
+Customers,12,reference_longitude,float64,305,True
+Customers,13,state_confidence_percentage,float64,278,True
+Customers,14,city_confidence_percentage,float64,304,True
+Customers,15,reference_coordinate_count,float64,278,True
+Customers,16,coordinate_support_percentage,float64,278,True
+Customers,17,flag_zip_state_conflict,object,278,True
+Customers,18,flag_zip_city_ambiguity,object,278,True
+Customers,19,flag_no_reference_coordinates,object,278,True
+Customers,20,has_geographical_quality_issue,object,278,True
+Customers,21,is_valid_distance_analysis,object,278,True
+Customers,22,geo_merge_status,category,0,False
+Customers,23,flag_unmatched_zip,bool,0,False
+Customers,24,flag_missing_reference_state,bool,0,False
+Customers,25,flag_missing_reference_city,bool,0,False
+Customers,26,flag_customer_state_mismatch,bool,0,False
+Customers,27,flag_customer_city_mismatch,bool,0,False
+Customers,28,flag_missing_reference_coordinates,bool,0,False
+Customers,29,flag_unreliable_reference_coordinates,boolean,0,False
+Customers,30,has_customer_geographical_issue,boolean,0,False
+Customers,31,is_valid_customer_state_analysis,bool,0,False
+Customers,32,is_valid_customer_city_analysis,bool,0,False
+Customers,33,is_valid_customer_map_analysis,boolean,0,False
+Customers,34,is_valid_customer_distance_analysis,boolean,0,False
+Products,1,product_id,str,0,False
+Products,2,product_category_name,str,610,True
+Products,3,product_name_length,float64,610,True
+Products,4,product_description_length,float64,610,True
+Products,5,product_photos_qty,float64,610,True
+Products,6,product_weight_g,float64,2,True
+Products,7,product_length_cm,float64,2,True
+Products,8,product_height_cm,float64,2,True
+Products,9,product_width_cm,float64,2,True
+Products,10,flag_missing_category,bool,0,False
+Products,11,flag_missing_metadata,bool,0,False
+Products,12,flag_missing_physical_attributes,bool,0,False
+Products,13,has_missing_product_information,bool,0,False
+Products,14,flag_zero_weight,bool,0,False
+Products,15,has_physical_measurement_issue,bool,0,False
+Products,16,is_valid_category_analysis,bool,0,False
+Products,17,is_valid_metadata_analysis,bool,0,False
+Products,18,is_valid_weight_analysis,bool,0,False
+Products,19,is_valid_dimension_analysis,bool,0,False
+Products,20,is_valid_physical_analysis,bool,0,False
+Products,21,product_category_name_english,str,610,True
+Products,22,translation_source,str,610,True
+Products,23,category_merge_status,category,0,False
+Products,24,flag_untranslated_category,bool,0,False
+Products,25,flag_supplemental_translation,bool,0,False
+Products,26,is_valid_english_category_analysis,bool,0,False
+Sellers,1,seller_id,str,0,False
+Sellers,2,seller_zip_code_prefix,int64,0,False
+Sellers,3,seller_city,str,0,False
+Sellers,4,seller_state,str,0,False
+Sellers,5,seller_zip_prefix_standardized,string,0,False
+Sellers,6,seller_city_normalized,str,0,False
+Sellers,7,geolocation_zip_prefix_standardized,string,7,True
+Sellers,8,reference_state,str,7,True
+Sellers,9,reference_city,str,7,True
+Sellers,10,reference_latitude,float64,7,True
+Sellers,11,reference_longitude,float64,7,True
+Sellers,12,state_confidence_percentage,float64,7,True
+Sellers,13,city_confidence_percentage,float64,7,True
+Sellers,14,reference_coordinate_count,float64,7,True
+Sellers,15,coordinate_support_percentage,float64,7,True
+Sellers,16,flag_zip_state_conflict,object,7,True
+Sellers,17,flag_zip_city_ambiguity,object,7,True
+Sellers,18,flag_no_reference_coordinates,object,7,True
+Sellers,19,has_geographical_quality_issue,object,7,True
+Sellers,20,is_valid_distance_analysis,object,7,True
+Sellers,21,geo_merge_status,category,0,False
+Sellers,22,flag_unmatched_zip,bool,0,False
+Sellers,23,flag_missing_reference_state,bool,0,False
+Sellers,24,flag_missing_reference_city,bool,0,False
+Sellers,25,flag_seller_state_mismatch,bool,0,False
+Sellers,26,flag_seller_city_mismatch,bool,0,False
+Sellers,27,flag_missing_reference_coordinates,bool,0,False
+Sellers,28,flag_unreliable_reference_coordinates,boolean,0,False
+Sellers,29,has_seller_geographical_issue,boolean,0,False
+Sellers,30,is_valid_seller_state_analysis,bool,0,False
+Sellers,31,is_valid_seller_city_analysis,bool,0,False
+Sellers,32,is_valid_seller_map_analysis,boolean,0,False
+Sellers,33,is_valid_seller_distance_analysis,boolean,0,False
+Geolocation,1,geolocation_zip_code_prefix,int64,0,False
+Geolocation,2,geolocation_lat,float64,0,False
+Geolocation,3,geolocation_lng,float64,0,False
+Geolocation,4,geolocation_city,str,0,False
+Geolocation,5,geolocation_state,str,0,False
+Geolocation,6,geolocation_zip_prefix_standardized,string,0,False
+Geolocation,7,geolocation_city_normalized,str,0,False
+Geolocation,8,flag_invalid_global_coordinates,bool,0,False
+Geolocation,9,flag_outside_mainland_bounds,bool,0,False
+Geolocation,10,flag_island_exception,boolean,0,False
+Geolocation,11,flag_suspicious_coordinates,boolean,0,False
+Geolocation,12,is_valid_coordinate_analysis,boolean,0,False
+Geolocation,13,flag_zip_state_conflict,bool,0,False
+Geolocation,14,flag_zip_city_ambiguity,bool,0,False
+Geolocation,15,flag_zip_no_valid_coordinates,bool,0,False
+Category Translation,1,product_category_name,str,0,False
+Category Translation,2,product_category_name_english,str,0,False
+Category Translation,3,translation_source,str,0,False
+Geolocation ZIP Lookup,1,geolocation_zip_prefix_standardized,string,0,False
+Geolocation ZIP Lookup,2,total_observations,int64,0,False
+Geolocation ZIP Lookup,3,valid_observations,Int64,0,False
+Geolocation ZIP Lookup,4,suspicious_observations,Int64,0,False
+Geolocation ZIP Lookup,5,valid_coordinate_percentage,Float64,0,False
+Geolocation ZIP Lookup,6,reference_state,str,0,False
+Geolocation ZIP Lookup,7,state_observation_count,int64,0,False
+Geolocation ZIP Lookup,8,state_confidence_percentage,float64,0,False
+Geolocation ZIP Lookup,9,flag_zip_state_conflict,bool,0,False
+Geolocation ZIP Lookup,10,flag_state_tie,bool,0,False
+Geolocation ZIP Lookup,11,reference_city,str,39,True
+Geolocation ZIP Lookup,12,city_observation_count,float64,39,True
+Geolocation ZIP Lookup,13,city_confidence_percentage,float64,39,True
+Geolocation ZIP Lookup,14,flag_zip_city_ambiguity,bool,0,False
+Geolocation ZIP Lookup,15,flag_city_tie,bool,0,False
+Geolocation ZIP Lookup,16,reference_latitude,float64,43,True
+Geolocation ZIP Lookup,17,reference_longitude,float64,43,True
+Geolocation ZIP Lookup,18,reference_coordinate_count,int64,0,False
+Geolocation ZIP Lookup,19,flag_no_reference_coordinates,bool,0,False
+Geolocation ZIP Lookup,20,coordinate_support_percentage,float64,0,False
+Geolocation ZIP Lookup,21,mean_distance_km,float64,43,True
+Geolocation ZIP Lookup,22,median_distance_km,float64,43,True
+Geolocation ZIP Lookup,23,p95_distance_km,float64,43,True
+Geolocation ZIP Lookup,24,max_distance_km,float64,43,True
+Geolocation ZIP Lookup,25,flag_limited_coordinate_support,bool,0,False
+Geolocation ZIP Lookup,26,flag_high_spatial_dispersion,bool,0,False
+Geolocation ZIP Lookup,27,flag_low_coordinate_support,bool,0,False
+Geolocation ZIP Lookup,28,has_geographical_quality_issue,bool,0,False
+Geolocation ZIP Lookup,29,is_valid_distance_analysis,bool,0,False

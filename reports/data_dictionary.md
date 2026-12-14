@@ -268,3 +268,51 @@ ZIP prefixes may require leading-zero preservation when converted to strings.
 ## 8. Document Maintenance
 
 This dictionary describes the original source datasets. Any renamed columns, derived attributes, quality flags and additional processed tables introduced during data cleaning will be documented separately or added in a subsequent revision.
+
+---
+
+## Processed Data Schema
+
+Following the completion of the Data Cleaning and
+Preprocessing phase, the original Olist datasets have
+been cleaned, standardized, validated and enriched.
+
+The processed data model consists of:
+
+- 9 cleaned source datasets.
+- 1 derived geographical reference dataset.
+- 10 processed CSV files.
+- 1,308,108 total processed records.
+- 194 processed column definitions.
+
+The original attribute definitions documented above
+are retained for source data traceability.
+
+### Processed Data Documentation
+
+| Document | Description |
+|---|---|
+| [Processed Schema](processed_schema.md) | Processed attributes, data types and constraints |
+| [Schema Metadata](processed_schema_metadata.csv) | Machine-readable column metadata |
+| [Data Cleaning Report](data_cleaning_report.md) | Cleaning methodology, transformations and validation |
+| [Data Model](data_model.md) | Dataset relationships and relational architecture |
+| [Data Quality Report](data_quality_report.md) | Original source data quality assessment |
+
+### Schema Evolution
+
+The processed data model introduces:
+
+- Standardized geographical ZIP prefixes.
+- Normalized geographical city names.
+- Data quality flags.
+- Analytical eligibility indicators.
+- English product category translations.
+- Translation provenance.
+- Geographical reference attributes.
+- A derived ZIP-level geographical lookup table.
+- Corrected product attribute column names.
+
+All original source datasets remain unchanged in
+the raw data directory.
+
+Refer to the processed schema documentation for thenfinal attribute definitions used in subsequent MySQL implementation and analytical workflows.
