@@ -1,29 +1,40 @@
-.venv/
 
-#python
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
-#jupyter
+# Jupyter Notebook
 .ipynb_checkpoints/
 
-# Environment
+# Environment variables and credentials
 .env
+.env.*
+!.env.example
+kaggle.json
+.streamlit/secrets.toml
 
-#VS Code
+# VS Code
 .vscode/
 
-# OS
+# Operating system files
 .DS_Store
 Thumbs.db
 
-#Ignore datasets
+# Logs
+*.log
+
+# Ignore datasets and generated exports
 data/raw/*
 data/interim/*
 data/exports/*
 data/processed/*
 
-#Keeping the folder structure
+# Preserve data directory structure
 !data/raw/.gitkeep
 !data/interim/.gitkeep
 !data/exports/.gitkeep
