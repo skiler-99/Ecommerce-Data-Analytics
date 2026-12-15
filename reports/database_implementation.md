@@ -450,10 +450,17 @@ The item-level view does not join Payments directly, avoiding duplication of ord
 
 All results matched the established integrity benchmarks. No record-count or monetary aggregate fanout was detected by the view validation queries.
 
-### 15.4 Security and Analytical Usage
+### 15.4 Application-Account Access Verification
 
-Both views use `SQL SECURITY INVOKER`, so underlying object access is evaluated using the invoking account's privileges. The views were created and validated in MySQL Workbench. Access through the dedicated `ecommerce_app` account has not yet been independently confirmed for these views and is a finalization check.
+Both analytical views were successfully queried through the reusable Python database connectivity module using the restricted `ecommerce_app@localhost` account.
 
-The views establish a reusable analytical foundation for SQL business queries, Python, Power BI and Streamlit. Additional views will be introduced only when justified by analytical requirements.
+| Verification metric | Actual result |
+|---|---|
+| Authenticated account | ecommerce_app@localhost |
+| Connected database | ecommerce_analytics |
+| Order financial view records | 99,441 |
+| Order item view records | 112,650 |
+| Database-level privileges | SELECT, INSERT |
+| Application-account verification | PASSED |
 
-**Status: COMPLETED — view creation and result validation**
+The verification confirms that subsequent analytical applications can access both views without administrative privileges.
