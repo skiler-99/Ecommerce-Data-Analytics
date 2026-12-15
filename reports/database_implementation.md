@@ -39,6 +39,8 @@ The implementation transforms validated processed CSV datasets into a structured
 | CHECK constraints | 22 |
 | Total relational constraints | 44 |
 | Auto-increment columns | 1 |
+| Final database indexes | 21 |
+| Analytical SQL views | 2 |
 
 The additional MySQL column, geolocation_id, provides a database-generated surrogate primary key for geographical observations.
 
@@ -172,7 +174,7 @@ Concurrent writes during ingestion are outside the current supported operating m
 
 Successful row-count and aggregate monetary reconciliation do not independently establish complete field-level equivalence between the processed CSV datasets and MySQL records.
 
-Execution duration and storage consumption have not yet been recorded.
+Total ingestion duration was not recorded. Query-level performance has since been measured using automated benchmarks. MySQL reported an approximate database allocation of 286.50 MiB; the reported allocation remained unchanged after index creation, so incremental index storage could not be reliably quantified (see Section 14).
 
 ## 12. Implementation Status
 
@@ -187,11 +189,11 @@ Execution duration and storage consumption have not yet been recorded.
 | Full database ingestion | Completed |
 | Post-commit verification | Completed |
 | Comprehensive database integrity validation | Completed |
-| Indexing and query optimization | Pending |
-| Analytical SQL views | Pending |
+| Indexing and query optimization | Completed |
+| Analytical SQL views | Completed |
 | Final documentation and version control | Pending |
 
-The automated initial database ingestion has been successfully completed. The populated relational database is ready for indexing and optimization.
+The initial database ingestion, post-ingestion integrity validation, indexing, query optimization and analytical view implementation are complete. The database is ready for SQL business analytics after documentation review, application-account view access verification and version control finalization.
 
 ## 13. Post-Ingestion Database Integrity Validation
 
@@ -321,127 +323,137 @@ The audits verify relational integrity, missing-value counts, enrichment consist
 
 These checks do not constitute exhaustive field-by-field equivalence testing or independent verification of real-world geographical accuracy.
 
-The validated relational database provides the foundation for subsequent indexing, query optimization, analytical SQL views and business intelligence development.
+The validated relational database provided the foundation for the indexing and analytical view implementations documented in Sections 14 and 15, and supports subsequent business intelligence development.
 
 ## 14. Database Indexing and Query Optimization
 
-An evidence-based indexing strategy was implemented to improve analytical query performance while preserving database integrity.
+An evidence-based indexing strategy was implemented in `sql/04_create_indexes.sql` to improve representative analytical query workloads without compromising database integrity.
 
-### 14.1 Index Implementation
+### 14.1 Index Inventory and Implementation
 
-The database originally contained 19 indexes, including 10 clustered primary indexes and 9 secondary indexes.
+The original database contained 19 visible B-tree indexes: 10 clustered primary indexes, two additional unique secondary indexes and seven non-unique secondary indexes. Existing indexes support all ten foreign key relationships; separate indexes are not required where suitable primary or unique index prefixes already exist.
 
-Two additional composite indexes were implemented on the `orders` table.
+Two additional non-unique composite indexes were created on `orders`.
 
-| Index | Indexed columns |
-|---|---|
-| idx_orders_purchase_status | order_purchase_timestamp, order_status |
-| idx_orders_status_purchase | order_status, order_purchase_timestamp |
+| Index | Indexed columns (in order) | Target workload |
+|---|---|---|
+| `idx_orders_purchase_status` (Index A) | `order_purchase_timestamp`, `order_status` | Purchase date ranges and date-based analytics |
+| `idx_orders_status_purchase` (Index B) | `order_status`, `order_purchase_timestamp` | Selective status lookups and combined status/date filtering |
 
-The final database contains 21 indexes.
+The final inventory contains 21 indexes (10 clustered primary and 11 secondary indexes). Both additional indexes were retained for the measured analytical workload.
 
 ### 14.2 Benchmarking Methodology
 
-Automated performance benchmarking was implemented in `scripts/benchmark_database.py`.
+The reusable script `scripts/benchmark_database.py` executes six representative SELECT queries using `EXPLAIN ANALYZE`. Each configuration was tested on MySQL 8.0.44 with one warm-up execution and five measured executions per query. The median root iterator completion time is used for comparison under a warm-cache methodology.
 
-The methodology includes:
+| Configuration | Command-line stage | Index count | Executions |
+|---|---|---:|---:|
+| Original baseline | `before` | 19 | 36 |
+| Date-first index added | `after_a` | 20 | 36 |
+| Both composite indexes | `after` | 21 | 36 |
+| **Total** | | | **108** |
 
-- Six representative SQL queries.
-- One warm-up execution per query.
-- Five measured executions per query.
-- Median-based performance comparison.
-- EXPLAIN ANALYZE execution plans.
-- Three staged index configurations.
-- Preservation of raw execution plans and benchmark results.
+The 108 executions include 18 warm-ups and 90 measured runs. Query definitions and output row counts were maintained across the three configurations. The date-range workload uses January 2018 (inclusive lower bound and exclusive upper bound).
 
-A total of 108 benchmark executions were performed across the three configurations.
+Benchmark evidence:
+
+- [Baseline results](database_performance_baseline.csv)
+- [Index A results](database_performance_after_a.csv)
+- [Both indexes results](database_performance_after.csv)
+- Complete execution plans are preserved locally in `data/exports/`, which is excluded from version control.
 
 ### 14.3 Performance Results
 
-All execution times are reported in milliseconds.
+All timings below are median root iterator completion times in milliseconds, except where explicitly noted.
 
-| Query | Baseline | Index A | Both indexes |
-|---|---:|---:|---:|
-| Primary key lookup | N/A | N/A | N/A |
-| Product lookup | 0.022 | 0.0227 | 0.0234 |
-| Date-range filtering | 79.7 | 4.52 | 4.94 |
-| Canceled orders | 192 | 206 | 5.96 |
-| Delivered orders | 190 | 196 | 417 |
-| Status and date filtering | 120 | 6.12 | 8.90 |
+| Query | Rows returned | Baseline | Index A | Both indexes |
+|---|---:|---:|---:|---:|
+| Q1 — Primary key lookup | 1 | N/A | N/A | N/A |
+| Q2 — Product lookup | 1 | 0.022 | 0.0227 | 0.0234 |
+| Q3 — Date-range filtering | 7,269 | 79.7 | 4.52 | 4.94 |
+| Q4 — Canceled orders | 625 | 192 | 206 | 5.96 |
+| Q5 — Delivered orders | 96,478 | 190 | 196 | 417 |
+| Q6 — Status and date filtering | 7,069 | 120 | 6.12 | 8.90 |
 
-| Optimized query | Execution time reduction | Speedup |
+| Query | Time reduction (baseline to final) | Speedup (baseline / final) |
 |---|---:|---:|
 | Date-range filtering | 93.80% | 16.13x |
-| Canceled orders | 96.90% | 32.21x |
-| Status and date filtering | 92.58% | 13.48x |
+| Canceled order retrieval | 96.90% | 32.21x |
+| Combined status and date filtering | 92.58% | 13.48x |
 
-The delivered-orders query experienced a performance regression because the optimizer selected a non-covering secondary index for a condition matching approximately 97% of order records.
+The date-range query changed from a full table scan to a covering index range scan using Index A. The canceled-orders query changed from a full table scan to an index lookup using Index B. The combined status/date query used a covering range scan on Index A in the intermediate configuration and Index B in the final configuration. Its final median remained substantially lower than the baseline, although the Index A configuration was faster for this particular benchmark.
 
-An alternative query using IGNORE INDEX restored full-table-scan access and completed in 211 ms during a single execution.
+The delivered-orders query experienced a performance regression: its median increased from 190 ms to 417 ms (119.47% increase). MySQL chose the non-covering status-first secondary index even though 96,478 of 99,441 orders match the condition. Retrieving the remaining row attributes through the clustered index can make this access path more expensive than a full table scan.
 
-Both composite indexes were retained because of their demonstrated benefits for selective analytical workloads.
+An alternative SELECT using `IGNORE INDEX (idx_orders_status_purchase)` returned the same 96,478 rows with a full table scan and a root completion time of 211 ms. This is a single diagnostic execution, not a five-run median. It demonstrates an alternative plan for this workload, rather than a permanent optimizer fix. The original benchmark query and its regression remain documented.
 
 ### 14.4 Storage and Regression Validation
 
-The reported database allocation was 286.50 MiB, including approximately 194.22 MiB of clustered data and 92.28 MiB of secondary index storage.
+| Reported allocation | Baseline (MiB) | After Index A (MiB) | Final (MiB) |
+|---|---:|---:|---:|
+| Clustered index and table data | 194.22 | 194.22 | 194.22 |
+| Secondary indexes | 92.28 | 92.28 | 92.28 |
+| **Total** | **286.50** | **286.50** | **286.50** |
 
-The reported storage measurements remained unchanged after index creation. Therefore, the incremental storage cost of the new indexes could not be reliably quantified.
+The figures are approximate allocations reported through `INFORMATION_SCHEMA.TABLES`, not a complete measure of MySQL server disk usage. The final measurement was requested with the session metadata statistics cache disabled. The reported values remained unchanged, so the incremental storage cost of the two indexes could not be reliably quantified; this does not imply that additional indexes consume no space.
 
-All 13 consolidated database health checks passed following index implementation.
+All 13 checks in Section 17 of `sql/03_validate_database.sql` passed after index implementation: ten table record-count checks and three exact monetary total checks. All six benchmark query output row counts were preserved.
 
-### 14.5 Benchmark Limitations
+### 14.5 Benchmark Scope and Limitations
 
-The measurements represent instrumented server-side execution times under warm-cache conditions.
-
-Performance improvements apply to the selected benchmark workload and should not be generalized to every possible analytical query.
-
-Primary key lookup timing was excluded from representative comparisons because MySQL retrieved the record before iterator execution.
+- Measurements include `EXPLAIN ANALYZE` instrumentation overhead and are not end-to-end application latency.
+- The primary key lookup median is unavailable because the record was fetched before iterator execution; raw timings were retained but are not representative of full lookup cost.
+- The benchmark covers selected read workloads on one local server; performance varies with workload, cache state, hardware and optimizer statistics.
+- Insert/update/delete maintenance overhead and concurrent workload performance were not benchmarked.
+- The regression check validates baseline counts and monetary aggregates, not exhaustive field-by-field equality.
 
 **Status: COMPLETED**
 
 ## 15. Analytical SQL Views
 
-Two reusable analytical views were implemented in `sql/05_create_views.sql`.
+Two reusable analytical views were implemented in `sql/05_create_views.sql`. Ordinary views store query definitions, not separate materialized copies of the result sets. Both preserve the existing base tables and establish explicit analytical granularity.
 
 ### 15.1 Order-Level Financial View
 
-**View name:** `vw_order_financials`
-
+**View name:** `vw_order_financials`  
 **Granularity:** One record per order.
 
-The view provides order-level customer information, purchase timestamps, item totals, freight charges, payment totals and financial reconciliation status.
+The view joins Orders with Customers and separately aggregates Order Items and Payments by `order_id` before joining. It exposes purchase date attributes, customer identity and state, order status, item and freight totals, payment totals, financial differences and reconciliation status.
 
-Order items and payments are independently aggregated before joining to prevent join fanout.
-
-Missing financial information is preserved as NULL.
+Independent pre-aggregation prevents multiplication of financial values when an order contains multiple items and payment sequences. LEFT JOIN preserves orders lacking either transactional component; missing financial information remains NULL rather than being interpreted as a recorded zero. Reconciliation uses the established BRL 0.01 absolute tolerance.
 
 ### 15.2 Order-Item Analytical View
 
-**View name:** `vw_order_item_details`
+**View name:** `vw_order_item_details`  
+**Granularity:** One record per `(order_id, order_item_id)`.
 
-**Granularity:** One record per order item.
+The view joins Order Items with Orders, Products, Sellers and Customers through their validated relationships. It exposes item price, freight, total item charge, purchase date, status, category translations and provenance, customer and seller location attributes, and selected quality and eligibility flags.
 
-The view combines order items with their corresponding orders, customers, products and sellers.
-
-It provides reusable attributes for product, category, seller, geographical and financial analysis.
+The item-level view does not join Payments directly, avoiding duplication of order-level payment amounts. It supports product, category, seller and geographical sales analysis. Recorded values are not automatically realized revenue, and metric-specific status and eligibility filters remain necessary.
 
 ### 15.3 View Validation
 
-| Validation metric | Actual result |
-|---|---:|
-| Order-level records | 99,441 |
-| Unique orders | 99,441 |
-| Order-item records | 112,650 |
-| Unique order items | 112,650 |
-| Total item prices (BRL) | 13,591,643.70 |
-| Total freight (BRL) | 2,251,909.54 |
-| Total payments (BRL) | 16,008,872.12 |
-| Reconciled orders | 98,362 |
-| Financial discrepancies | 303 |
-| Insufficient financial data | 776 |
+| Validation metric | Expected | Actual |
+|---|---:|---:|
+| Order-level records | 99,441 | 99,441 |
+| Unique orders | 99,441 | 99,441 |
+| Order-item records | 112,650 | 112,650 |
+| Unique order-item keys | 112,650 | 112,650 |
+| Order-view total item prices (BRL) | 13,591,643.70 | 13,591,643.70 |
+| Order-view total freight (BRL) | 2,251,909.54 | 2,251,909.54 |
+| Order-view total payments (BRL) | 16,008,872.12 | 16,008,872.12 |
+| Item-view total item prices (BRL) | 13,591,643.70 | 13,591,643.70 |
+| Item-view total freight (BRL) | 2,251,909.54 | 2,251,909.54 |
+| Reconciled orders | 98,362 | 98,362 |
+| Financial discrepancies | 303 | 303 |
+| Insufficient financial data | 776 | 776 |
 
-All view validation results matched the established database integrity benchmarks.
+All results matched the established integrity benchmarks. No record-count or monetary aggregate fanout was detected by the view validation queries.
 
-Both views use SQL SECURITY INVOKER and provide a reusable analytical foundation for SQL business analysis, Python analytics, Power BI and Streamlit.
+### 15.4 Security and Analytical Usage
 
-**Status: COMPLETED**
+Both views use `SQL SECURITY INVOKER`, so underlying object access is evaluated using the invoking account's privileges. The views were created and validated in MySQL Workbench. Access through the dedicated `ecommerce_app` account has not yet been independently confirmed for these views and is a finalization check.
+
+The views establish a reusable analytical foundation for SQL business queries, Python, Power BI and Streamlit. Additional views will be introduced only when justified by analytical requirements.
+
+**Status: COMPLETED — view creation and result validation**

@@ -3,7 +3,7 @@
 **Project:** E-Commerce Sales Analytics Platform  
 **Dataset:** Brazilian E-Commerce Public Dataset by Olist  
 **Assessment Phase:** Data Understanding  
-**Status:** Completed  
+**Status:** Completed — historical source-data assessment  
 
 ---
 
@@ -15,7 +15,7 @@ The assessment focused on data completeness, uniqueness, structural consistency,
 
 A total of 1,550,922 source records were examined. Although the datasets demonstrate strong overall quality, several issues were identified, including temporal inconsistencies, missing product attributes, geographical anomalies, duplicate geolocation records and incomplete category translations.
 
-These findings establish the foundation for the data cleaning and preprocessing phase.
+These findings established the foundation for the data cleaning and preprocessing phase. This report preserves the original raw-data assessment; its counts and proposed actions describe the source layer, not the current processed datasets or MySQL database. See the [Data Cleaning and Preprocessing Report](data_cleaning_report.md) for subsequent transformations and revised quality measurements.
 
 ## 2. Dataset Overview
 
@@ -238,10 +238,13 @@ The data understanding and validation phase has been completed across all nine d
 
 The assessment identified specific structural, temporal, geographical and semantic inconsistencies that may affect downstream analysis.
 
-The next phase will focus on implementing reproducible cleaning transformations, preserving business records and validating the resulting datasets for SQL analysis, Python analytics, Power BI dashboards and Streamlit applications.
+The assessment informed the subsequent cleaning and enrichment phase, which produced ten validated processed datasets containing 1,308,108 records. These datasets were subsequently ingested into MySQL and passed post-ingestion integrity validation. The original findings and proposed actions above are retained for historical traceability; they should not be interpreted as unresolved implementation tasks. Refer to the [Data Cleaning and Preprocessing Report](data_cleaning_report.md) and [Database Implementation Report](database_implementation.md) for the results of those phases.
 
 ## 10. Supporting Documentation
 
 - [Data Dictionary](data_dictionary.md)
 - [Data Model](data_model.md)
 - [Data Understanding Notebook](../notebooks/01_data_understanding.ipynb)
+- [Data Cleaning and Preprocessing Report](data_cleaning_report.md)
+- [Processed Schema](processed_schema.md)
+- [Database Implementation Report](database_implementation.md)

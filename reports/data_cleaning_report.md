@@ -4,7 +4,7 @@
 **Data source:** Brazilian E-Commerce Public Dataset by Olist  
 **Notebook:** `notebooks/02_data_cleaning.ipynb`  
 **Tools:** Python, Pandas, NumPy and Jupyter Notebook  
-**Status:** Completed — ready for MySQL ingestion preparation
+**Status:** Completed — processed datasets subsequently ingested and validated in MySQL
 
 ## 1. Executive Summary
 
@@ -196,7 +196,7 @@ The 303 discrepancies are source-level reconciliation findings, not evidence of 
 | Financial integrity | Passed |
 | Geographical and category relationships | Passed |
 
-Nine natural-key configurations were validated. Detailed Geolocation requires a separate surrogate-key decision during database design. All ten configured foreign-key relationships passed, with no orphan references. The 895 missing optional references consist of 610 missing product categories, 278 unmatched customer ZIP references and seven unmatched seller ZIP references.
+Nine natural-key configurations were validated. Detailed Geolocation had no natural primary key established at the cleaning stage. The subsequent MySQL implementation introduced `geolocation_id` as a `BIGINT AUTO_INCREMENT` surrogate primary key; this identifier is not part of the processed CSV. All ten configured foreign-key relationships passed, with no orphan references. The 895 missing optional references consist of 610 missing product categories, 278 unmatched customer ZIP references and seven unmatched seller ZIP references.
 
 The observed Customers–Orders one-to-one relationship uses `customer_id`, not `customer_unique_id`. Optional geographical foreign keys use the nullable enriched reference ZIP rather than the original standardized business ZIP.
 
@@ -250,6 +250,14 @@ All ten files passed strict round-trip verification of dimensions, column order,
 
 The cleaning and preprocessing phase is complete. All five consolidated validation stages passed, all ten processed CSV files passed strict round-trip verification, and the final database ingestion readiness flag is `True`.
 
-The processed data model contains 1,308,108 records across ten tables and occupies approximately 190.78 MiB. The next phase will establish MySQL table definitions, explicit column types, nullable relationships, key constraints, indexes and an ingestion pipeline. ZIP prefixes must remain five-character strings; monetary fields require appropriate fixed-point types. Database-specific compatibility and post-import integrity must still be verified.
+The processed data model contains 1,308,108 records across ten tables and occupies approximately 190.78 MiB. At the end of the cleaning phase, these verified CSVs were ready for database-specific compatibility checks and ingestion. ZIP prefixes must remain five-character strings; monetary fields require appropriate fixed-point types.
+
+### Subsequent MySQL implementation update
+
+The ten processed CSV datasets were subsequently ingested into MySQL 8.0.44 using the automated ingestion pipeline. All 1,308,108 records were committed, and post-ingestion audits confirmed primary and foreign key integrity, column-level missing-value counts, geographical and category enrichment consistency, selected quality and eligibility rules, and aggregate and order-level financial reconciliation.
+
+The physical database contains 195 base-table columns: the original 194 processed CSV column definitions plus the database-generated `geolocation_id`. The database preserves five-character standardized ZIP prefixes and uses `DECIMAL(14,2)` for monetary fields. The cleaning-stage inventory and findings above remain unchanged.
+
+These database checks do not constitute exhaustive field-by-field equivalence testing between the processed CSVs and MySQL records. The implementation, validation results and limitations are documented separately in the [Database Implementation Report](database_implementation.md). See also the [Data Model](data_model.md) for the implemented relational design.
 
 **Evidence:** `notebooks/02_data_cleaning.ipynb`, final documentation statistics, consolidated validation summaries and CSV verification outputs. Earlier raw-data findings are retained in `reports/data_quality_report.md` and `reports/data_dictionary.md`.

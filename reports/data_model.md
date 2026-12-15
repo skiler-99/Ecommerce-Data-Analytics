@@ -2,10 +2,10 @@
 
 **Project:** E-Commerce Sales Analytics Platform  
 **Dataset:** Brazilian E-Commerce Public Dataset by Olist  
-**Model type:** Validated logical processed relational model  
-**Project phase:** Data Cleaning and Preprocessing completed; MySQL design next  
-**Status:** Processed data validated and CSV round-trip verification completed  
-**Implementation status:** Physical MySQL schema and constraints are proposed, not yet deployed.
+**Model type:** Validated logical relational model and implemented MySQL physical model  
+**Project phase:** Phase 5 — MySQL Database Implementation (technical implementation completed)  
+**Status:** Processed CSV verification and post-ingestion database integrity validation completed  
+**Implementation status:** Ten base tables, 44 relational constraints, 21 indexes and two analytical views implemented; final documentation and version control in progress.
 
 ## 1. Overview
 
@@ -13,11 +13,11 @@ This document defines the current entities, table granularity, keys, relationshi
 
 The nine original Olist datasets have been cleaned and enriched, and a tenth table, `geolocation_zip_lookup`, has been derived to provide a unique ZIP-level geographical reference. The model preserves transactional records and original business attributes while adding standardized fields, translation provenance, quality flags and analytical eligibility indicators.
 
-The processed model is the foundation for MySQL implementation, SQL business analysis, Python analytics, Power BI dashboards and the Streamlit application. Detailed column definitions belong in [Processed Schema](processed_schema.md); the methodology and validation findings belong in the [Data Cleaning Report](data_cleaning_report.md).
+The processed model has been implemented in MySQL and provides the foundation for SQL business analysis, Python analytics, Power BI dashboards and the Streamlit application. Detailed column definitions belong in [Processed Schema](processed_schema.md); the methodology and validation findings belong in the [Data Cleaning Report](data_cleaning_report.md).
 
 ## 2. Entity Relationship Diagram
 
-The following Mermaid diagram shows the **processed logical model and proposed database keys**. It includes key and selected business attributes, not every processed column. The complete column inventory is maintained separately in `processed_schema.md` and `processed_schema_metadata.csv`.
+The following Mermaid diagram shows the **processed logical model and implemented database keys**. It includes key and selected business attributes, not every processed column. The complete column inventory is maintained separately in `processed_schema.md` and `processed_schema_metadata.csv`.
 
 ```mermaid
 erDiagram
@@ -84,7 +84,7 @@ erDiagram
         datetime review_answer_timestamp
     }
     GEOLOCATION {
-        bigint geolocation_id PK "Planned MySQL-only surrogate"
+        bigint geolocation_id PK "MySQL-generated surrogate"
         string geolocation_zip_prefix_standardized FK
         float geolocation_lat
         float geolocation_lng
@@ -126,7 +126,7 @@ erDiagram
 |---|---|
 | PK | Primary key |
 | FK | Foreign key |
-| UK | Unique key (proposed database constraint where indicated) |
+| UK | Unique key (implemented database constraint) |
 | `||` | Exactly one |
 | `o|` / `|o` | Zero or one |
 | `o{` / `}o` | Zero or many |
@@ -135,13 +135,13 @@ erDiagram
 
 Multiple PK attributes in an entity represent one composite primary key. Solid/dashed lines do not signify mandatory/optional references; endpoint symbols and FK nullability do.
 
-Customers and Orders are observed to be exactly one-to-one in this dataset. The diagram uses zero-or-one Orders per Customer to show what a proposed `NOT NULL`, `UNIQUE` foreign key on `orders.customer_id` can enforce without additional participation constraints. Each order must reference exactly one customer record.
+Customers and Orders are observed to be exactly one-to-one in this dataset. The diagram uses zero-or-one Orders per Customer to show what the implemented `NOT NULL`, `UNIQUE` foreign key on `orders.customer_id` can enforce without additional participation constraints. Each order must reference exactly one customer record.
 
-`geolocation_id` is a planned MySQL-only surrogate and does not exist in the processed CSV. Other diagram data types are illustrative logical types; the final SQL types must be checked against actual metadata and values.
+`geolocation_id` is an implemented MySQL-only `BIGINT AUTO_INCREMENT` surrogate and does not exist in the processed CSV. Other diagram data types remain illustrative logical types; the executable physical definitions are in [`02_create_tables.sql`](../sql/02_create_tables.sql).
 
 ## 3. Entity Inventory and Granularity
 
-| Entity / proposed MySQL table | Source rows | Source columns | Processed rows | Processed columns | Granularity |
+| Entity / MySQL base table | Source rows | Source columns | Processed rows | Processed columns | Granularity |
 |---|---:|---:|---:|---:|---|
 | `customers` | 99,441 | 5 | 99,441 | 34 | One order-associated customer record |
 | `orders` | 99,441 | 8 | 99,441 | 26 | One order |
@@ -155,13 +155,13 @@ Customers and Orders are observed to be exactly one-to-one in this dataset. The 
 | `geolocation_zip_lookup` | — | — | 19,015 | 29 | One standardized ZIP prefix |
 | **Total** | **1,550,922** | **52** | **1,308,108** | **194** | |
 
-The nine cleaned source tables contain 1,289,093 rows and 165 columns. The 261,831 exact geographical duplicates removed and two supplemental translation records added explain the net source reduction of 261,829 records. The derived lookup adds 19,015 rows and 29 columns. All transactional and business entity records were retained. The counts are sums across tables, not unique transactions or distinct features. The planned database-only surrogate is excluded from the 194 processed CSV columns.
+The nine cleaned source tables contain 1,289,093 rows and 165 columns. The 261,831 exact geographical duplicates removed and two supplemental translation records added explain the net source reduction of 261,829 records. The derived lookup adds 19,015 rows and 29 columns. All transactional and business entity records were retained. The counts are sums across tables, not unique transactions or distinct features. The database-only surrogate is excluded from the 194 processed CSV columns. The ten MySQL base tables contain 195 columns and the same 1,308,108 records; only `geolocation` has an additional column (16 SQL columns versus 15 CSV columns). Analytical view columns and result rows are not included in these totals.
 
 ## 4. Primary, Composite and Unique Keys
 
 ### 4.1 Key definitions
 
-| Table | Proposed primary key | Type | Processed validation |
+| Table | Implemented primary key | Type | MySQL validation |
 |---|---|---|---|
 | `customers` | `customer_id` | Simple | Passed |
 | `orders` | `order_id` | Simple | Passed |
@@ -172,9 +172,9 @@ The nine cleaned source tables contain 1,289,093 rows and 165 columns. The 261,8
 | `reviews` | `(review_id, order_id)` | Composite | Passed |
 | `category_translation` | `product_category_name` | Simple | Passed |
 | `geolocation_zip_lookup` | `geolocation_zip_prefix_standardized` | Simple | Passed |
-| `geolocation` | `geolocation_id` | Proposed surrogate | To be generated in MySQL |
+| `geolocation` | `geolocation_id` | Surrogate | Passed |
 
-All nine natural key configurations passed uniqueness and non-nullability validation. Geolocation's original observation attributes were checked for duplicate records after deduplication; its ZIP prefix is not unique and must not be used as its primary key.
+All nine natural key configurations passed processed-data uniqueness and non-nullability validation. All ten implemented primary keys, including the generated geographical surrogate, passed post-ingestion entity integrity validation. Geolocation's original observation attributes were checked for duplicate records after deduplication; its ZIP prefix is not unique and must not be used as its primary key.
 
 ### 4.2 Composite key rationale
 
@@ -188,13 +188,13 @@ Reviews contain 789 distinct repeated review identifiers and 1,603 records belon
 
 ### 4.3 Additional unique constraints
 
-- `orders.customer_id`: proposed `UNIQUE NOT NULL`, reflecting the observed order-associated customer cardinality.
-- `category_translation.product_category_name_english`: proposed `UNIQUE NOT NULL`, reflecting the validated English translation uniqueness; confirm SQL collation does not introduce collisions.
+- `orders.customer_id`: implemented `UNIQUE NOT NULL` (`uq_orders_customer_id`), reflecting the observed order-associated customer cardinality.
+- `category_translation.product_category_name_english`: implemented `UNIQUE NOT NULL` (`uq_category_english`), reflecting validated English translation uniqueness. Both additional UNIQUE keys passed post-ingestion checks under the implemented schema.
 - `customers.customer_unique_id`: **not unique**; use an ordinary index if useful for customer identity analysis.
 
 ## 5. Foreign Keys and Relationship Cardinality
 
-The following ten relationships were validated in the processed DataFrames. SQL constraints remain to be implemented.
+The following ten relationships were validated in the processed DataFrames, implemented as MySQL foreign key constraints and verified again after ingestion.
 
 | Child table | Child FK | Parent table | Parent key | Nullable | Parent : child |
 |---|---|---|---|---|---|
@@ -227,7 +227,7 @@ The parent cardinality indicates the number of parent records each child can ref
 | Geolocation → ZIP Lookup | 738,332 | 738,332 | 0 | 0 |
 | **Total relationship checks** | **1,514,320** | **1,513,425** | **895** | **0** |
 
-All seven mandatory relationships and all three optional relationships passed. The six original core relationships retain 100% coverage. Missing optional references are legitimate SQL NULL candidates, not orphan keys. Complete FK coverage does not require every parent to have a child. These totals count checks across relationships, so a child row can contribute more than once.
+All seven mandatory relationships and all three optional relationships passed. The six original core relationships retain 100% coverage. Missing optional references are legitimate SQL NULL values, not orphan keys. The MySQL referential audit matched these processed-data benchmarks, and no customer record lacked a corresponding order in the imported snapshot. Complete FK coverage does not require every parent to have a child. These totals count checks across relationships, so a child row can contribute more than once.
 
 ## 6. Customer Identity and Cardinality Model
 
@@ -276,7 +276,7 @@ Products reference Category Translation through the original Portuguese `product
 
 The two supplemental mappings affect 13 products, 24 order items, 22 unique orders and R$5,514.48 of recorded item value. They are project-defined, not official Olist translations. The `translation_source` attribute distinguishes `olist_original` from `manual_supplement`.
 
-Of 32,951 products, 32,328 use original mappings, 13 use supplemental mappings and 610 have missing original categories. English category analysis is available for 32,341 products (98.1488%). A missing category is not the same as an untranslated known category. The missing category FK and its enriched values remain NULL in the proposed database; a reporting-layer label such as Unknown Category may be used without changing the source record.
+Of 32,951 products, 32,328 use original mappings, 13 use supplemental mappings and 610 have missing original categories. English category analysis is available for 32,341 products (98.1488%). A missing category is not the same as an untranslated known category. The missing category FK and its enriched values remain NULL in the implemented database; a reporting-layer label such as Unknown Category may be used without changing the source record.
 
 ## 8. Geographical Reference Architecture
 
@@ -381,34 +381,48 @@ All recorded item prices, freight charges and payment values were preserved at r
 | Customer satisfaction | Reviews, Orders | Review-order grain; aggregate reviews before joining to items |
 | Geographical analysis | ZIP Lookup, Customers, Sellers, Geolocation | Unique lookup for business joins; detail for coordinate quality |
 
-Quality and eligibility flags should be applied per metric rather than used to delete records globally. For on-time delivery analysis, compare delivery and estimated delivery calendar dates when the metric is defined at date grain. The Power BI fact/dimension model and analytical views will be designed separately.
+Quality and eligibility flags should be applied per metric rather than used to delete records globally. For on-time delivery analysis, compare delivery and estimated delivery calendar dates when the metric is defined at date grain. Two reusable MySQL analytical views have been implemented (Section 10.6). The Power BI fact/dimension model will be designed separately in its analytical phase.
 
-## 10. Proposed MySQL Physical Model
+## 10. Implemented MySQL Physical Model
 
 ### 10.1 Data types and constraints
 
-Use InnoDB and a consistent `utf8mb4` character set and appropriate collation. The following are initial design conventions, not executable DDL or verified server settings.
+The physical model is deployed in `ecommerce_analytics` on MySQL 8.0.44. All ten base tables use InnoDB, `utf8mb4` and the table default collation `utf8mb4_0900_ai_ci`. Identifier, standardized ZIP, category and selected provenance/status fields explicitly use `utf8mb4_0900_bin` as defined in the DDL; foreign key pairs have compatible definitions.
 
-| Attribute type | Proposed SQL representation | Implementation consideration |
+| Attribute type | Implemented SQL representation | Implementation consideration |
 |---|---|---|
-| Olist identifiers | `CHAR(32)` | Verify identifier lengths, compatible collation and matching FK types |
-| Standardized ZIP prefixes | `CHAR(5)` | Preserve leading zeros; allow NULL for unmatched reference FK only where appropriate |
-| Monetary fields | Fixed-point `DECIMAL(p,2)` | Select precision from actual values; reconcile with processed schema recommendations before DDL |
-| Coordinates and dispersion | `DOUBLE` | Preserve useful numeric precision |
-| Timestamps | `DATETIME` | Preserve observed precision and legitimate missing timestamps |
-| Boolean flags | `BOOLEAN` | Map True/False to 1/0; preserve nullable reference flags |
-| Counts and sequences | `INT` or `BIGINT` | Verify observed ranges and nullability |
-| Names and categories | `VARCHAR(n)` | Determine lengths from actual values and use compatible FK definitions |
-| Review text | `TEXT` or larger if required | Verify byte lengths and preserve Unicode, quotes and newlines |
+| Olist identifiers | `CHAR(32)` | Binary collation for identifiers and matching FK types |
+| Original ZIP prefixes | `INT` | Original numeric source attributes retained |
+| Standardized ZIP prefixes | `CHAR(5)` | Preserve leading zeros; matched customer/seller reference keys permit NULL |
+| Monetary fields | `DECIMAL(14,2)` | Exact fixed-point BRL values for price, freight and payment |
+| Coordinates, dispersion, confidence and physical measurements | `DOUBLE` | Preserve useful numerical precision; retain legitimate missing values |
+| Timestamps | `DATETIME` | Preserve observed second-level precision and legitimate missing timestamps |
+| Boolean flags | `BOOLEAN` (`TINYINT(1)` in MySQL) | Map True/False to 1/0; retain nullable inherited reference flags |
+| Counts, sequences and product metadata lengths | `INT` | Integer values; nullable where defined in the schema |
+| Review scores | `TINYINT` | CHECK constraint restricts values to 1–5 |
+| State codes | `CHAR(2)` | Preserve recorded Brazilian state codes |
+| Names and categories | `VARCHAR(255)` | Preserve text; category keys have matching binary collation |
+| Status and provenance fields | `VARCHAR(16)` or `VARCHAR(32)` | Length and collation as specified in DDL |
+| Review text | `TEXT` | Preserve optional Unicode text, quotes and newlines |
 | Geolocation surrogate | `BIGINT AUTO_INCREMENT PRIMARY KEY` | Database-generated; not loaded from CSV |
 
-The earlier model proposed `DECIMAL(12,2)`; the final precision should be selected consistently with the actual processed schema and observed values. Observed absence of missing values alone does not establish a business-required `NOT NULL` constraint. Primary keys must be non-null, mandatory FKs must be non-null, and optional FKs must accept NULL. Do not impose blanket non-nullability on reference or quality attributes.
+The final monetary precision is `DECIMAL(14,2)`, replacing the earlier provisional `DECIMAL(12,2)` proposal. Physical column definitions were checked against the processed schema and observed values before ingestion. The base tables contain 143 non-nullable and 52 nullable columns, including the non-nullable surrogate key. Nullability is a snapshot-specific implementation choice; the absence of missing data does not by itself establish a universal business requirement.
+
+| Implemented constraint type | Count |
+|---|---:|
+| Primary keys | 10 |
+| Foreign keys | 10 |
+| Additional UNIQUE constraints | 2 |
+| CHECK constraints | 22 |
+| **Total** | **44** |
+
+CHECK constraints enforce selected domains, including Boolean values, translation and merge provenance, monetary and sequence bounds, review scores and reference observation statistics. Known source anomalies are retained and flagged rather than rejected indiscriminately. The authoritative column-level definitions and constraint expressions are in [`02_create_tables.sql`](../sql/02_create_tables.sql).
 
 Reference columns duplicated in enriched tables are intentional analytical snapshots. Keep them consistent with their parent tables on future refreshes; a FK alone cannot validate all copied attributes. Prefer a documented refresh process rather than independently editing derived fields.
 
-### 10.2 Proposed referential actions
+### 10.2 Implemented referential actions
 
-Use restrictive parent-delete and key-update behavior initially, rather than automatic cascading deletions of transactional history. Nullable relationships can be populated with NULL for unmatched records at ingestion. Any later use of `SET NULL` or cascading updates must be an explicit design choice, including handling of copied reference attributes. Final referential actions will be recorded in the SQL schema.
+The deployed foreign keys omit explicit `ON DELETE` and `ON UPDATE` clauses, using MySQL/InnoDB default restrictive behavior (`NO ACTION`, equivalent to `RESTRICT` for InnoDB). There are no cascading deletions or updates in the current model. Nullable relationships preserve unmatched records as SQL NULL. Any later use of `SET NULL` or cascading actions must be an explicit design choice, including handling of copied reference attributes.
 
 ### 10.3 Ingestion order
 
@@ -425,15 +439,35 @@ Use restrictive parent-delete and key-update behavior initially, rather than aut
 | 9 | `payments` | Orders |
 | 10 | `reviews` | Orders |
 
-This sequence respects parent-before-child dependencies and permits foreign-key checking during ingestion. The processed CSVs are the import inputs; raw datasets remain unchanged. Parse ZIPs as strings, missing values as SQL NULL where applicable, and Boolean text as valid SQL Boolean values. Use a CSV-aware loader for quoted and multiline review text. Generate the Geolocation surrogate in MySQL instead of adding it to the verified CSVs.
+This is the dependency-aware sequence used by the automated ingestion pipeline in [`ingest_data.py`](../src/data/ingest_data.py). Foreign key and unique checks remained enabled. The processed CSVs were the import inputs; raw datasets remained unchanged. The pipeline preserves standardized ZIPs as strings, converts missing values to SQL NULL and Boolean text to 1/0, uses exact decimal conversion for monetary fields and handles quoted and multiline review text through CSV-aware parsing. MySQL generates the Geolocation surrogate. All ten tables were committed in a single initial-load transaction and independently verified after commit.
 
 ### 10.4 Indexing strategy
 
-Primary and unique keys provide key indexes; ensure foreign-key columns have suitable indexes, accounting for composite index leftmost columns. Candidate analytical indexes include `orders.order_purchase_timestamp`, `orders.order_status`, `customers.customer_unique_id`, customer/seller state and product category. Reviews may need an order-based index because its composite PK starts with `review_id`. Evaluate candidates using actual query patterns and execution plans; avoid redundant indexes.
+The original schema contained 19 B-tree indexes: ten clustered primary indexes, two unique secondary indexes and seven non-unique foreign-key supporting indexes. Three foreign keys reuse existing primary or unique indexes. Reviews has a separate index on `order_id` because its composite primary key begins with `review_id`.
+
+Two analytical composite indexes were added after baseline measurement:
+
+| Implemented index | Ordered columns | Main workload |
+|---|---|---|
+| `idx_orders_purchase_status` | `order_purchase_timestamp`, `order_status` | Date-range filtering; covering access for selected order attributes |
+| `idx_orders_status_purchase` | `order_status`, `order_purchase_timestamp` | Selective status filtering and combined status/date filtering |
+
+The final inventory is 21 indexes (10 clustered and 11 secondary). Median execution times for the benchmark date-range, canceled-order and combined status/date queries improved from 79.7 to 4.94 ms, 192 to 5.96 ms and 120 to 8.90 ms respectively. The delivered-order query regressed from 190 to 417 ms with the status-first index selected; both indexes were retained for their selective workload benefits. These measurements are workload-specific. See the [Database Implementation Report](database_implementation.md) for the full methodology, storage limitations and results. Additional customer identity, state or other analytical indexes remain candidates only if future workloads justify them.
 
 ### 10.5 Database implementation acceptance checks
 
-Before declaring the physical model complete, verify column compatibility, table counts, key uniqueness, referential integrity, nullable references, monetary totals, ZIP formatting, timestamp and Boolean conversions, Unicode text and representative analytical joins. Confirm the imported data reconciles with the verified CSVs. Document actual DDL, indexes, load procedures and validation results in the MySQL phase.
+The schema compatibility profile, full dry run, rollback-only pilot, permanent ingestion and independent post-commit checks passed. The database was then audited for primary and unique keys, referential integrity, column-level NULL counts, enrichment consistency, selected quality and eligibility rules, and order-level financial reconciliation. All 13 baseline count and monetary checks passed again after indexing. These checks do not establish exhaustive field-by-field CSV-to-MySQL equivalence. The actual DDL, audit queries and benchmark scripts are maintained separately in the repository.
+
+### 10.6 Implemented analytical views
+
+| View | Grain | Validated rows | Main purpose |
+|---|---|---:|---|
+| `vw_order_financials` | One order (`order_id`) | 99,441 | Order financial totals, customer identity, purchase dates and reconciliation |
+| `vw_order_item_details` | One item (`order_id`, `order_item_id`) | 112,650 | Item prices and freight, product categories, seller and customer attributes |
+
+The order view independently aggregates Order Items and Payments by `order_id` before joining to Orders and Customers, preserving orders with missing item or payment records. The item view joins Orders, Products, Sellers and Customers through validated key relationships and does not attach order-level payments to each item. Both use `SQL SECURITY INVOKER`. The three view audits confirmed row uniqueness, monetary totals and the preserved 98,362 reconciled, 303 discrepant and 776 insufficient-data orders. Application-account view access is not independently confirmed in the supplied results.
+
+These are virtual analytical views, not additional base tables or stored copies of the data. Their definitions are in [`05_create_views.sql`](../sql/05_create_views.sql). Further views and KPI rules will be introduced only when needed in the analytical phases.
 
 ## 11. Model Validation and Current Status
 
@@ -443,7 +477,14 @@ Before declaring the physical model complete, verify column compatibility, table
 | Processed tables / CSV columns | 10 / 194 |
 | Total processed rows | 1,308,108 |
 | Natural primary-key configurations validated | 9 (6 simple, 3 composite) |
-| Detailed Geolocation surrogate key | Planned in MySQL |
+| Detailed Geolocation surrogate key | Implemented and validated |
+| MySQL base tables / columns | 10 / 195 |
+| MySQL base-table records | 1,308,108 |
+| Primary / additional UNIQUE / FOREIGN / CHECK constraints | 10 / 2 / 10 / 22 |
+| Nullable / non-nullable columns | 52 / 143 |
+| SQL NULL values / column mismatches | 158,950 / 0 |
+| Final indexes | 21 |
+| Analytical views | 2 (validated) |
 | Foreign-key relationships validated | 10 (7 mandatory, 3 optional) |
 | Missing mandatory FKs / orphan references | 0 / 0 |
 | Missing optional FKs | 895 |
@@ -453,20 +494,27 @@ Before declaring the physical model complete, verify column compatibility, table
 | Geographical and category attribute consistency | Passed |
 | Exported CSV round-trip verification | 10 / 10 passed |
 | Logical processed model | Completed |
-| Physical MySQL constraints and imported-data validation | Pending implementation |
+| Physical MySQL constraints and imported-data validation | Completed |
+| Post-index baseline regression checks | 13 / 13 passed |
+| Final documentation and version control | In progress |
 
-The model satisfies the implemented notebook quality rules. This does not imply all source anomalies were corrected, all geographical estimates are accurate, or database constraints are already enforced.
+The model satisfies the implemented notebook quality rules and the executed MySQL integrity audits. This does not imply all source anomalies were corrected, all geographical estimates are accurate, or every field has been independently compared against its CSV counterpart.
 
 ## 12. Conclusion and Supporting Documentation
 
-The validated processed model preserves the original core business relationships while resolving incomplete category translation coverage and replacing non-unique geographical lookup joins with a unique ZIP reference. Its ten-table architecture is ready for relational database design and ingestion. The next phase will implement the physical MySQL schema and validate actual database contents before SQL business analysis.
+The validated processed model preserves the original core business relationships while resolving incomplete category translation coverage and replacing non-unique geographical lookup joins with a unique ZIP reference. Its ten-table architecture is implemented, populated and validated in MySQL, with measured index optimization and two reusable analytical views. SQL business analysis follows after completion of Phase 5 documentation and version control.
 
 - [Original Data Dictionary](data_dictionary.md)
 - [Source Data Quality Assessment Report](data_quality_report.md)
 - [Data Cleaning and Preprocessing Report](data_cleaning_report.md)
 - [Processed Schema](processed_schema.md)
 - [Processed Schema Metadata](processed_schema_metadata.csv)
+- [Database Implementation Report](database_implementation.md)
+- [Physical Table Definitions](../sql/02_create_tables.sql)
+- [Database Validation Queries](../sql/03_validate_database.sql)
+- [Index Implementation](../sql/04_create_indexes.sql)
+- [Analytical Views](../sql/05_create_views.sql)
 - [Data Understanding Notebook](../notebooks/01_data_understanding.ipynb)
 - [Data Cleaning Notebook](../notebooks/02_data_cleaning.ipynb)
 
-*Maintain this document as the logical model evolves. Record implemented MySQL definitions separately and update this model when validated relationships or analytical grain change.*
+*Maintain this document as the logical and physical models evolve. Keep the executable MySQL definitions and implementation report synchronized when validated relationships, physical design or analytical grain change.*

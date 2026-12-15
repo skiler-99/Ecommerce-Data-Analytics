@@ -264,10 +264,11 @@ ZIP prefixes may require leading-zero preservation when converted to strings.
 - [Data Model](data_model.md)
 - [Data Quality Assessment Report](data_quality_report.md)
 - [Data Understanding Notebook](../notebooks/01_data_understanding.ipynb)
+- [Database Implementation Report](database_implementation.md)
 
 ## 8. Document Maintenance
 
-This dictionary describes the original source datasets. Any renamed columns, derived attributes, quality flags and additional processed tables introduced during data cleaning will be documented separately or added in a subsequent revision.
+This dictionary describes the original source datasets. Renamed columns, derived attributes, quality flags and additional processed tables introduced during data cleaning are documented separately in the processed schema and related reports. The implemented MySQL schema is maintained in `sql/02_create_tables.sql` and described in the Database Implementation Report.
 
 ---
 
@@ -297,6 +298,7 @@ are retained for source data traceability.
 | [Data Cleaning Report](data_cleaning_report.md) | Cleaning methodology, transformations and validation |
 | [Data Model](data_model.md) | Dataset relationships and relational architecture |
 | [Data Quality Report](data_quality_report.md) | Original source data quality assessment |
+| [Database Implementation Report](database_implementation.md) | Implemented MySQL schema, ingestion, validation, indexes and analytical views |
 
 ### Schema Evolution
 
@@ -315,4 +317,10 @@ The processed data model introduces:
 All original source datasets remain unchanged in
 the raw data directory.
 
-Refer to the processed schema documentation for thenfinal attribute definitions used in subsequent MySQL implementation and analytical workflows.
+Refer to the processed schema documentation for the final processed attribute definitions used in MySQL ingestion and analytical workflows.
+
+### Implemented MySQL Schema
+
+The ten processed CSV files were successfully ingested into the `ecommerce_analytics` MySQL database, preserving all 1,308,108 records. The physical schema contains 195 column definitions: the 194 processed CSV attributes plus `geolocation.geolocation_id`, a database-generated `BIGINT AUTO_INCREMENT` surrogate primary key. This additional column is not part of the raw or processed CSV dictionaries.
+
+The raw logical types above remain unchanged for source traceability. For actual SQL types, nullability and constraints, refer to the [physical table definitions](../sql/02_create_tables.sql), the [Data Model](data_model.md) and the [Database Implementation Report](database_implementation.md).
