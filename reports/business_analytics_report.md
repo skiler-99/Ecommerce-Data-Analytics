@@ -4,7 +4,7 @@
 **Dataset:** Brazilian E-Commerce Public Dataset by Olist  
 **Database:** MySQL 8.0.44 — `ecommerce_analytics`  
 **Phase:** 6 — SQL Business Analytics  
-**Status:** SQL analysis and export validation complete for the current Olist snapshot.
+**Status:** SQL analysis and export validation complete for the current Olist snapshot. Phase 7 Python analysis and notebook verification are complete; see [Python EDA report](python_eda_report.md) for expanded evidence.
 
 ## 1. Scope and methodology
 
@@ -188,4 +188,21 @@ These are hypotheses and measurement recommendations, not claims that a proposed
 - Record both the population and the metric-specific eligibility denominator. Distinct counts across segments can overlap; rounded percentages may not sum exactly to 100%.
 - The dataset describes a historical period (2016–2018), not current market behavior. There are no verified profit, realized revenue, exact shipment routes or customer acquisition costs in this analysis.
 - The verified city export is `data/exports/customer_city_performance_full.csv`. The earlier 1,000-row export is superseded. Use only the full file for city reporting.
-- Repeat coverage and reconciliation checks after SQL changes or data refreshes. The next stage is Python analysis and visualization.
+- Repeat coverage and reconciliation checks after SQL changes or data refreshes. Phase 7 Python analysis and visualization have since been completed; see Section 13. The next implementation phase is Power BI dashboard development.
+
+
+## 13. Phase 7 Python analytical extension
+
+The [Python exploratory analysis notebook](../notebooks/03_exploratory_data_analysis.ipynb) independently reproduced the selected SQL benchmarks and extended them using Pandas, NumPy, Matplotlib, Seaborn and SciPy. The initial analytical-view checks passed 20/20 and final reconciliation passed 18/18. The project owner confirmed a fresh-kernel run in the project `.venv` and dependency checks reported no broken requirements. The [Python EDA report](python_eda_report.md) records the full methodology and results; [KPI Definitions, Section 12](kpi_definitions.md#12-python-analytical-conventions--phase-7) defines Python-specific metrics.
+
+| Additional finding | Evidence and interpretation |
+|---|---|
+| High-value merchandise orders | 7,659 IQR-flagged orders (7.94%) contribute 36.62% of delivered merchandise. No records were removed. |
+| Scored RFM | Seven rule-based segments reconcile to 93,358 customers. Champions comprise 931 customers and R$305,122.29 merchandise; the rules differ from the SQL fixed recency bands and are not churn predictions. |
+| Seller Pareto threshold | 533 of 2,970 sellers (17.95%) contribute at least 80% of delivered merchandise. |
+| Distance and freight | In the 90,276 distance-eligible items, mean estimated distance is 584.39 km and average freight rises across the five Python-specific distance bands. |
+| Rating distribution | The unique-customer Mann–Whitney test on 92,747 selected customers found medians of 5 vs 1 (on-time vs late), U = 440,487,548.50 and rank-biserial effect size +0.6389. |
+| Positive review rate gap | On the same unique-customer population, 82.64% vs 26.63% positive reviews; gap 56.01 percentage points, approximate pointwise 95% CI [54.89, 57.14]. The full-order descriptive gap remains 55.96 points. |
+| Distance–freight rank association | Spearman coefficient +0.6565 in the 76,753 selected unique-customer observations. |
+
+Both formal tests reject their null hypotheses at the Bonferroni-adjusted 0.025 threshold. P-values printed as zero are below numerical reporting limits. The historical observational design, deterministic customer selection and possible residual clustering and confounding prevent causal conclusions. The SQL payment-method and financial breakdown in Section 9 remains the reference for those analyses. No underlying database records were changed in Phase 7.

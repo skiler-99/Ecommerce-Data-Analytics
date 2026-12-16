@@ -2,8 +2,8 @@
 
 **Project:** E-Commerce Sales Analytics Platform  
 **Dataset:** Olist, historical 2016–2018  
-**Phase:** 6 — SQL Business Analytics  
-**Companion:** [Business analytics report](business_analytics_report.md)
+**Phase:** 6 — SQL Business Analytics and 7 — Python Exploratory and Statistical Analysis  
+**Companions:** [Business analytics report](business_analytics_report.md) · [Python EDA report](python_eda_report.md)
 
 ## 1. General policies
 
@@ -73,7 +73,7 @@ Rank descending by merchandise; category ranking uses DENSE_RANK, concentration 
 | Frequency (RFM) | Delivered orders per customer |
 | Monetary (RFM) | Sum of delivered merchandise per customer |
 
-Recency groups are 0–90, 91–180, 181–365, and >365 days, crossed with one-time/repeat frequency groups. This is exploratory RFM profiling, not scored or validated lifecycle/churn segmentation. Customers have unequal exposure/follow-up time in the historical data.
+Recency groups are 0–90, 91–180, 181–365, and >365 days, crossed with one-time/repeat frequency groups. This is the Phase 6 SQL exploratory RFM profiling, not scored or validated lifecycle/churn segmentation. Phase 7 adds distinct percentile-based RFM scores and explicit frequency thresholds (see Section 12). Customers have unequal exposure/follow-up time in the historical data.
 
 ## 6. Seller — `05_seller_analysis.sql`
 
@@ -170,3 +170,73 @@ Latest response is a deterministic project convention; no source review rows are
 - Distinguish source discrepancies from ingestion failures. Never repair a missing payment by inventing a value.
 - Retain original data and SQL files. Keep credentials and raw/processed personal-level data outside version control.
 - Verified `customer_city_performance_full.csv` against the SQL result of 4,171 groups and 109,655 items. It covers 95,999 delivered orders. Use this file for city-level analysis.
+
+
+## 12. Python analytical conventions — Phase 7
+
+The [Python EDA notebook](../notebooks/03_exploratory_data_analysis.ipynb) and [Python EDA report](python_eda_report.md) extend Phase 6 without altering its definitions. Use the same delivered-order/item populations and eligibility flags. Preserve original Decimal amounts or integer centavos during reconciliation; floating-point values are for descriptive statistics and display. Round for presentation only.
+
+### 12.1 Descriptive statistics and temporal analysis
+
+| Metric / convention | Definition |
+|---|---|
+| Order merchandise distribution | `total_item_price` for each delivered order, excluding freight |
+| Sample variance and standard deviation | Pandas sample estimates (`ddof=1`); missing values excluded and counted |
+| P99 histogram | Display only orders at or below the 99th percentile; full population remains unchanged |
+| IQR | Third quartile minus first quartile, calculated on all delivered-order merchandise values |
+| Potential outlier | Value below Q1 − 1.5 × IQR or above Q3 + 1.5 × IQR; flags are not evidence of errors |
+| Outlier order share | Flagged delivered orders / all delivered orders × 100 |
+| Outlier merchandise share | Sum merchandise of flagged orders / all delivered merchandise × 100 |
+| Comparable growth window | Core monthly history January 2017–August 2018; Jan–Aug 2017 vs Jan–Aug 2018 |
+
+No records are removed because of their distributional outlier status. The full-month calendar includes recorded zero delivered volume where there are no delivered observations in the snapshot; undefined average order values or comparison growth rates must not be presented as zero. Growth calculations use nonzero available comparator months in the core period.
+
+### 12.2 Scored RFM segmentation
+
+The R, F and M measures retain the Phase 6 definitions in Section 5. Python-specific scoring is distinct from the SQL fixed recency bands, and segment labels are not directly interchangeable.
+
+| Score | Rule |
+|---|---|
+| R | Ceiling of 5 × descending percentile rank of recency in days (average tied ranks); recent customers receive higher scores |
+| F | Score 1 for one delivered order, 3 for two, 5 for three or more |
+| M | Ceiling of 5 × ascending percentile rank of delivered merchandise centavos (average tied ranks) |
+| Total | R + F + M; the three-digit profile is stored separately |
+
+Apply the following rules in order, assigning exactly one segment per purchasing customer:
+
+| Segment | Rule |
+|---|---|
+| Champions | Repeat customer, R score 4–5 and M score 4–5 |
+| Active Repeat Customers | Remaining repeat customers with R score 4–5 |
+| Established Repeat Customers | Repeat customers with R score 2–3 |
+| Inactive Repeat Customers | Repeat customers with R score 1 |
+| Recent One-Time Customers | One delivery and R score 4–5 |
+| Moderately Recent One-Time Customers | One delivery and R score 3 |
+| Older One-Time Customers | One delivery and R score 1–2 |
+
+Explicit frequency scores avoid artificially separating customers with identical order counts. These project-defined labels are descriptive, not predictive churn classifications. Customer-share denominator is all 93,358 purchasing customers; merchandise-share denominator is R$13,221,498.11 delivered merchandise.
+
+### 12.3 Seller concentration and distance
+
+- Seller Pareto threshold: the first rank at which cumulative merchandise share reaches at least 80%, with descending seller merchandise value and all participating sellers as the population.
+- Distance: vectorized Haversine great-circle approximation with Earth radius 6,371 km, using both eligible ZIP-prefix reference endpoints. Join on the item composite key, and verify one-to-one matching with item-level financials.
+- Python distance bands are `[0, 50)`, `[50, 200)`, `[200, 500)`, `[500, 1000)` and `[1000, ∞)` km; they are lower-inclusive and upper-exclusive. The Phase 6 SQL bands in Section 7 remain unchanged. Both analyses use the same 90,276 eligible delivered items.
+- Average recorded freight per distance band = sum item freight / eligible item count; median freight is the middle observed item freight within the band. Distance does not measure actual transportation routes.
+
+### 12.4 Exploratory statistical testing
+
+| Procedure | Convention |
+|---|---|
+| Delivery comparison population | Latest eligible reviewed order per `customer_unique_id`, with ties sorted by order ID ascending; selected population: 92,747 customers |
+| Freight/distance population | Latest eligible order per customer and first eligible item by order-item ID, with ties sorted by order ID ascending; selected population: 76,753 customers |
+| Mann–Whitney U | Two-sided asymptotic comparison of ordinal review-score distributions between on-time and late delivery groups |
+| Rank-biserial effect size | 2U/(n_on-time × n_late) − 1, with on-time supplied as the first group |
+| Positive review rate difference | Proportion with score 4–5 in on-time group minus equivalent late proportion; report percentage points and approximate unpooled normal 95% CI |
+| Spearman rank correlation | Two-sided test of zero population rank correlation between estimated distance and recorded item freight |
+| Multiple testing | Two formal tests, Bonferroni threshold 0.05/2 = 0.025; the 95% rate-difference CI is pointwise and exploratory, not adjusted simultaneously |
+
+P-values returned as floating-point zero are below the numerical reporting limit, not literal zero. Report effect sizes, selected populations and assumptions alongside significance. Selecting one observation per customer reduces repeat-customer dependence but may alter the observed population; common seller, geographical and temporal dependencies, nonrandom selection and confounding may persist. Descriptive order-level results are not interchangeable with the unique-customer statistical results. No causal or future predictive conclusions are established.
+
+### 12.5 Phase 7 verification
+
+Initial analytical-view checks passed 20/20. Final consolidated checks passed 18/18; `python -m pip check` reported no broken requirements. The project owner confirmed a complete fresh-kernel notebook execution in the project `.venv`. Preserve the notebook, extraction helper and documentation as reproducible evidence, and revalidate after changes to the source snapshot or analytical logic.

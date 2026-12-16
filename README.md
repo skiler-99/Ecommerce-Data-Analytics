@@ -1,10 +1,10 @@
 # E-Commerce Data Analytics Platform
 
-This project uses Python and MySQL to study sales, repeat purchases, delivery reliability and customer satisfaction in the Brazilian E-Commerce Public Dataset by Olist. The pipeline validates nine source files, loads ten relational tables and produces business metrics from nine SQL scripts.
+This project uses Python and MySQL to study sales, repeat purchases, delivery reliability and customer satisfaction in the Brazilian E-Commerce Public Dataset by Olist. The pipeline validates nine source files, loads ten relational tables, produces business metrics from nine SQL scripts and extends those findings through reproducible Python analysis and statistical testing.
 
-**Phase 6 complete** · SQL business analysis and export validation are complete. Phase 7 will add Python exploratory analysis and visualization. Power BI and Streamlit are planned.
+**Phase 7 complete** · SQL business analysis, Python exploratory analysis, statistical testing and notebook verification are complete. Phase 8 — Power BI dashboard development is next; Streamlit remains planned.
 
-[Business analytics report](reports/business_analytics_report.md) · [KPI definitions](reports/kpi_definitions.md) · [SQL analyses](sql/analytics/) · [Setup guide](#getting-started)
+[Business analytics report](reports/business_analytics_report.md) · [Python EDA report](reports/python_eda_report.md) · [EDA notebook](notebooks/03_exploratory_data_analysis.ipynb) · [KPI definitions](reports/kpi_definitions.md) · [SQL analyses](sql/analytics/) · [Setup guide](#getting-started)
 
 ## Business findings
 
@@ -15,10 +15,11 @@ This project uses Python and MySQL to study sales, repeat purchases, delivery re
 | How large was the marketplace? | 96,478 delivered orders from 93,358 purchasing customers contained 110,197 items worth R$13,221,498.11. Average merchandise value per order was R$137.04. |
 | What changed year over year? | From January–August 2017 to January–August 2018, merchandise value rose 141.13% and delivered orders rose 139.94%. Average order value rose just 0.49%. |
 | How often did customers return? | 2,801 customers placed multiple delivered orders during the observation period, a repeat purchase rate of 3.00%. |
-| How concentrated were sales? | The top 100 of 2,970 participating sellers accounted for 45.52% of delivered merchandise value. |
+| How concentrated were sales? | The top 100 of 2,970 participating sellers accounted for 45.52% of delivered merchandise value; the top 533 (17.95%) reached at least 80%. |
+| Are high-value orders important? | The 7,659 orders flagged by the IQR rule represent 7.94% of delivered orders and 36.62% of merchandise. All records were retained. |
 | How reliable was delivery? | 89,936 of 96,470 eligible orders arrived on or before the estimated date (93.23%). Late orders averaged 10.62 calendar days beyond the estimate. |
 
-These figures describe historical orders in the Olist dataset. Merchandise value sums item prices and excludes freight. For the rating comparison, each reviewed order contributes its latest recorded response. The [KPI definitions](reports/kpi_definitions.md) explain the eligibility rules and denominators.
+These figures describe historical orders in the Olist dataset. Merchandise value sums item prices and excludes freight. For the rating comparison, each reviewed order contributes its latest recorded response. The [KPI definitions](reports/kpi_definitions.md) explain the eligibility rules and denominators. In the selected unique-customer statistical populations, the review-score Mann–Whitney U test gave a rank-biserial effect size of +0.6389 (92,747 customers), and distance–freight Spearman correlation was +0.6565 (76,753 customers). Both tests rejected their null hypotheses at the adjusted 0.025 threshold. The [Python EDA report](reports/python_eda_report.md) explains the assumptions, effect sizes and limitations.
 
 ## Project objectives
 
@@ -32,14 +33,15 @@ These figures describe historical orders in the Olist dataset. Merchandise value
 
 | Technology | Role | Status |
 |---|---|---|
-| Python, Pandas, NumPy | Data inspection, cleaning, enrichment and validation | Implemented |
-| Jupyter Notebook | Reproducible exploration and preprocessing | Implemented |
+| Python, Pandas, NumPy | Data inspection, preprocessing, analytical extraction, exploration, aggregation and validation | Implemented |
+| Jupyter Notebook | Reproducible preprocessing, exploratory analysis and statistical investigation | Implemented |
 | Git and GitHub | Version control and project documentation | In use |
 | Kaggle CLI | Source dataset acquisition | In use |
 | MySQL 8.0.44 and SQL | Relational storage, indexing, analytical views and business analysis | Implemented |
 | MySQL Connector/Python | Secure database connectivity and automated batch ingestion | Implemented |
 | python-dotenv | Environment-based database configuration | Implemented |
-| Matplotlib and Seaborn | Exploratory analysis and visualization | Planned analytical phase |
+| Matplotlib and Seaborn | Exploratory data visualization, trends, segmentation and distributions | Implemented |
+| SciPy | Non-parametric testing and statistical inference | Implemented |
 | Power BI | Interactive business intelligence dashboards | Planned |
 | Streamlit | Analytical web application | Planned |
 
@@ -66,7 +68,7 @@ flowchart TD
     M --> N[Integrity validation and index optimization]
     N --> O[Analytical SQL views]
     O --> I[SQL business analysis and validated exports]
-    I --> J[Python exploration and visualization - planned]
+    I --> J[Python exploration, RFM and statistical testing]
     O --> K[Power BI dashboards - planned]
     O --> L[Streamlit application - planned]
     J --> K
@@ -215,6 +217,25 @@ The order-level view independently aggregates items and payments before joining 
 
 See the [Database Implementation Report](reports/database_implementation.md) for the full implementation and validation methodology.
 
+## Python exploratory analysis and statistical testing
+
+Phase 7 reads the validated MySQL views through `src/analysis/extract_data.py` and the existing database connection module. The [EDA notebook](notebooks/03_exploratory_data_analysis.ipynb) preserves the order and item grains, reconciles monetary totals in integer centavos and extends the independent SQL analysis. Additional read-only queries supply eligible ZIP coordinates and delivery/review attributes.
+
+| Analytical checkpoint | Verified result |
+|---|---:|
+| Order-level extraction | 99,441 × 17 |
+| Item-level extraction | 112,650 × 21 |
+| Initial view validation | 20/20 passed |
+| RFM segment reconciliation | 93,358 customers, 96,478 delivered orders |
+| Distance-eligible delivered items | 90,276 (81.92%) |
+| Formal delivery-rating population | 92,747 unique customers |
+| Formal distance–freight population | 76,753 unique customers |
+| Consolidated analytical validation | 18/18 passed |
+| Fresh-kernel notebook execution | Passed in project `.venv` (owner-confirmed) |
+| Python dependency integrity | No broken requirements |
+
+The notebook covers distribution statistics and IQR screening (without deletion), monthly/annual growth, scored RFM segmentation, categories and seller concentration, state flows and geospatial distance, logistics, review comparison and non-parametric hypothesis testing. SciPy 1.18.1 was verified in the Python 3.13.14 environment. Neither p-values nor descriptive differences establish causal effects, and ZIP-based distances are approximations rather than real shipment routes. See the [Python EDA report](reports/python_eda_report.md) for all methodological choices and limitations.
+
 ## Repository structure
 
 ```text
@@ -227,9 +248,11 @@ Ecommerce-Data-Analytics/
 │   └── exports/                   # Analytical exports (local)
 ├── notebooks/
 │   ├── 01_data_understanding.ipynb
-│   └── 02_data_cleaning.ipynb
+│   ├── 02_data_cleaning.ipynb
+│   └── 03_exploratory_data_analysis.ipynb
 ├── reports/
 │   ├── business_analytics_report.md
+│   ├── python_eda_report.md
 │   ├── kpi_definitions.md
 │   ├── data_dictionary.md
 │   ├── data_model.md
@@ -258,6 +281,7 @@ Ecommerce-Data-Analytics/
 │   │   ├── db_connection.py
 │   │   └── ingest_data.py
 │   ├── analysis/
+│   │   └── extract_data.py
 │   ├── visualization/
 │   └── utils/
 ├── sql/
@@ -408,11 +432,30 @@ The helper connects to `ecommerce_analytics` on `127.0.0.1:3306` and prompts for
 
 Use the full CSV for city analysis. The city eligibility rule excludes 542 delivered items. A separate distance filter requires reliable coordinates for both endpoints and covers 90,276 items (81.92%). Distances measure the approximate separation of ZIP reference points.
 
+### 10. Run the Python exploratory data analysis notebook
+
+This completed phase requires the populated database, validated views, functioning local app-account credentials, the full city export from Step 9 and project-pinned Python packages. Activate `.venv` and check dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+Open [03_exploratory_data_analysis.ipynb](notebooks/03_exploratory_data_analysis.ipynb) in VS Code, select the project `.venv` Jupyter kernel, restart it and run all cells from top to bottom. No new ingestion, table creation or SQL scripts are necessary. The notebook reads the database and locally generated city CSV; it does not alter source records. On the documented snapshot, confirm the initial 20/20 extraction validation and the final output:
+
+```text
+Final analytical validation: 18/18
+PHASE 7 ANALYTICAL VALIDATION: PASSED
+```
+
+A different source snapshot or analytical policy requires new reconciliation targets rather than bypassing assertions. Reported notebook results and methodological limitations are available in [reports/python_eda_report.md](reports/python_eda_report.md). Keep the code and approved notebook/report outputs under version control; never commit `.env`, secrets, generated source/processed CSVs, local exports or caches.
+
 ## Project documentation
 
 | Document | Purpose |
 |---|---|
-| [Business analytics report](reports/business_analytics_report.md) | Findings, validation results, limitations and recommended investigations |
+| [Business analytics report](reports/business_analytics_report.md) | SQL findings, validation results, limitations and Phase 7 summary |
+| [Python EDA report](reports/python_eda_report.md) | Verified Python analytical workflow, RFM, seller concentration, distance, statistical inference and limitations |
 | [KPI definitions](reports/kpi_definitions.md) | Metric formulas, units, populations and eligibility rules |
 | [Data dictionary](reports/data_dictionary.md) | Original source attributes and processed documentation links |
 | [Data model](reports/data_model.md) | ER diagram, keys, cardinality and relationships. See the database implementation report for physical implementation details |
@@ -437,7 +480,7 @@ Use the full CSV for city analysis. The city eligibility rule excludes 542 deliv
 - [x] Database indexing, performance benchmarking and analytical SQL views
 - [x] Database documentation and version control
 - [x] SQL business analysis, KPI definitions and export verification
-- [ ] Python exploratory analysis and visualization
+- [x] Python exploratory analysis, visualization, statistical hypothesis testing and notebook verification
 - [ ] Power BI dashboard development
 - [ ] Streamlit application development
 - [ ] Final portfolio presentation and deployment
