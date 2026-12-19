@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1280" viewBox="0 0 1320 1280"><title>Proposed Streamlit application architecture</title><defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#497790"/></marker></defs><rect width="1320" height="1280" fill="#f3f7fa"/>
+<rect x="0" y="0" width="1320" height="167" rx="0" fill="#132d4f" stroke="none" stroke-width="2"/>
+<text x="62" y="57" font-family="DejaVu Sans" font-weight="700" text-anchor="start" font-size="20" fill="#89ded2">E-COMMERCE ANALYTICS    /    PHASE 9</text>
+<text x="60" y="120" font-family="DejaVu Sans" font-weight="700" text-anchor="start" font-size="46" fill="white">Streamlit application architecture</text>
+<text x="1250" y="55" font-family="DejaVu Sans" font-weight="700" text-anchor="end" font-size="18" fill="#d6e4f3">PROPOSED DESIGN</text>
+<rect x="135" y="207" width="1050" height="97" rx="16" fill="#ffffff" stroke="#d2e0e9" stroke-width="2"/>
+<rect x="158" y="231" width="50" height="50" rx="12" fill="#e3f4f1" stroke="none" stroke-width="2"/>
+<text x="183" y="264" font-family="DejaVu Sans" font-weight="700" text-anchor="middle" font-size="18" fill="#146c60">DB</text>
+<text x="236" y="246" font-family="DejaVu Sans" font-weight="700" text-anchor="start" font-size="27" fill="#132d4f">MySQL database</text>
+<text x="236" y="280" font-family="DejaVu Sans" font-weight="400" text-anchor="start" font-size="20" fill="#415972">Olist tables and analytical views</text>
+<path d="M660 304V334" fill="none" stroke="#497790" stroke-width="3" marker-end="url(#a)"/>
+<rect x="135" y="340" width="1050" height="97" rx="16" fill="#ffffff" stroke="#d2e0e9" stroke-width="2"/>
+<rect x="158" y="364" width="50" height="50" rx="12" fill="#e3f4f1" stroke="none" stroke-width="2"/>
+<text x="183" y="397" font-family="DejaVu Sans" font-weight="700" text-anchor="middle" font-size="18" fill="#146c60">Py</text>
+<text x="236" y="379" font-family="DejaVu Sans" font-weight="700" text-anchor="start" font-size="27" fill="#132d4f">Python database connection</text>
+<text x="236" y="413" font-family="DejaVu Sans" font-weight="400" text-anchor="start" font-size="20" fill="#415972">Existing connection module  ·  Credentials from the local environment</text>
+<path d="M660 437V467" fill="none" stroke="#497790" stroke-width="3" marker-end="url(#a)"/>
+<rect x="135" y="473" width="1050" height="97" rx="16" fill="#ffffff" stroke="#d2e0e9" stroke-width="2"/>
+<rect x="158" y="497" width="50" height="50" rx="12" fill="#e3f4f1" stroke="none" stroke-width="2"/>
+<text x="183" y="530" font-family="DejaVu Sans" font-weight="700" text-anchor="middle" font-size="18" fill="#146c60">SQL</text>
+<text x="236" y="512" font-family="DejaVu Sans" font-weight="700" text-anchor="start" font-size="27" fill="#132d4f">Data extraction</text>
+<text x="236" y="546" font-family="DejaVu Sans" font-weight="400" text-anchor="start" font-size="20" fill="#415972">SQL queries return order and item data at their original grain</text>
+<path d="M660 570V600" fill="none" stroke="#497790" stroke-width="3" marker-end="url(#a)"/>
+<rect x="135" y="606" width="1050" height="97" rx="16" fill="#ffffff" stroke="#d2e0e9" stroke-width="2"/>
+<rect x="158" y="630" width="50" height="50" rx="12" fill="#e3f4f1" stroke="none" stroke-width="2"/>
+<text x="183" y="663" font-family="DejaVu Sans" font-weight="700" text-anchor="middle" font-size="18" fill="#146c60">C</text>
+<text x="236" y="645" font-family="DejaVu Sans" font-weight="700" text-anchor="start" font-size="27" fill="#132d4f">Streamlit data cache</text>
+<text x="236" y="679" font-family="DejaVu Sans" font-weight="400" text-anchor="start" font-size="20" fill="#415972">Reuse query results until the cache expires or is cleared</text>
+<path d="M660 703V733" fill="none" stroke="#497790" stroke-width="3" marker-end="url(#a)"/>
+<rect x="135" y="739" width="1050" height="97" rx="16" fill="#ffffff" stroke="#d2e0e9" stroke-width="2"/>
+<rect x="158" y="763" width="50" height="50" rx="12" fill="#e3f4f1" stroke="none" stroke-width="2"/>
+<text x="183" y="796" font-family="DejaVu Sans" font-weight="700" text-anchor="middle" font-size="18" fill="#146c60">fx</text>
+<text x="236" y="778" font-family="DejaVu Sans" font-weight="700" text-anchor="start" font-size="27" fill="#132d4f">Analytics and KPIs</text>
+<text x="236" y="812" font-family="DejaVu Sans" font-weight="400" text-anchor="start" font-size="20" fill="#415972">Apply selected filters and calculate metrics with pandas</text>
+<path d="M660 836V866" fill="none" stroke="#497790" stroke-width="3" marker-end="url(#a)"/>
+<rect x="135" y="872" width="1050" height="97" rx="16" fill="#146c60" stroke="#146c60" stroke-width="2"/>
+<rect x="158" y="896" width="50" height="50" rx="12" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="183" y="929" font-family="DejaVu Sans" font-weight="700" text-anchor="middle" font-size="18" fill="#146c60">UI</text>
+<text x="236" y="911" font-family="DejaVu Sans" font-weight="700" text-anchor="start" font-size="27" fill="white">Streamlit interface</text>
+<text x="236" y="945" font-family="DejaVu Sans" font-weight="400" text-anchor="start" font-size="20" fill="#e3f4f1">Page navigation, date range and category or state filters</text>
+<path d="M660 969V1006M240 1006H1080" fill="none" stroke="#497790" stroke-width="3" />
+<path d="M240 1006V1040" fill="none" stroke="#497790" stroke-width="3" marker-end="url(#a)"/>
+<rect x="45" y="1046" width="390" height="113" rx="16" fill="#e2ecf8" stroke="none" stroke-width="2"/>
+<text x="240" y="1091" font-family="DejaVu Sans" font-weight="700" text-anchor="middle" font-size="25" fill="#214f85">KPI cards</text>
+<text x="240" y="1127" font-family="DejaVu Sans" font-weight="400" text-anchor="middle" font-size="19" fill="#314d6d">Summary metrics</text>
+<path d="M660 1006V1040" fill="none" stroke="#497790" stroke-width="3" marker-end="url(#a)"/>
+<rect x="465" y="1046" width="390" height="113" rx="16" fill="#e2ecf8" stroke="none" stroke-width="2"/>
+<text x="660" y="1091" font-family="DejaVu Sans" font-weight="700" text-anchor="middle" font-size="25" fill="#214f85">Interactive charts</text>
+<text x="660" y="1127" font-family="DejaVu Sans" font-weight="400" text-anchor="middle" font-size="19" fill="#314d6d">Plotly trends and comparisons</text>
+<path d="M1080 1006V1040" fill="none" stroke="#497790" stroke-width="3" marker-end="url(#a)"/>
+<rect x="885" y="1046" width="390" height="113" rx="16" fill="#e2ecf8" stroke="none" stroke-width="2"/>
+<text x="1080" y="1091" font-family="DejaVu Sans" font-weight="700" text-anchor="middle" font-size="25" fill="#214f85">Data explorer</text>
+<text x="1080" y="1127" font-family="DejaVu Sans" font-weight="400" text-anchor="middle" font-size="19" fill="#314d6d">Filtered tables and CSV exports</text>
+<text x="660" y="1225" font-family="DejaVu Sans" font-weight="400" text-anchor="middle" font-size="20" fill="#415972">Arrows show data flow. A cache hit lets the app reuse results without querying MySQL again.</text>
+</svg>

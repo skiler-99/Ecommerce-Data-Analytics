@@ -1,0 +1,18 @@
+---
+title: Proposed Streamlit application architecture
+---
+flowchart TD
+    DB[(MySQL database)] --> CON[Python database connection]
+    CON --> SQL[SQL extraction at order and item grain]
+    SQL --> CACHE[Streamlit data cache]
+    CACHE --> KPI[Filtered analytics and KPIs]
+    KPI --> UI[Streamlit interface]
+    UI --> CARDS[KPI cards]
+    UI --> CHARTS[Interactive Plotly charts]
+    UI --> DATA[Filtered tables and CSV exports]
+    classDef source fill:#132d4f,color:#fff,stroke:#132d4f
+    classDef app fill:#146c60,color:#fff,stroke:#146c60
+    classDef output fill:#e2ecf8,color:#132d4f,stroke:#3565a4
+    class DB source
+    class CON,SQL,CACHE,KPI,UI app
+    class CARDS,CHARTS,DATA output
