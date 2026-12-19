@@ -1,0 +1,22 @@
+# Olist E-Commerce Analytics Platform
+# Global Streamlit configuration
+
+[theme]
+base = "light"
+primaryColor = "#146C60"
+backgroundColor = "#F0F3F5"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#172B40"
+font = "sans serif"
+
+[theme.sidebar]
+backgroundColor = "#142F50"
+secondaryBackgroundColor = "#203F63"
+textColor = "#FFFFFF"
+primaryColor = "#5ED4BC"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+runOnSave = true
