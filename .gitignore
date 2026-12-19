@@ -39,3 +39,10 @@ data/processed/*
 !data/interim/.gitkeep
 !data/exports/.gitkeep
 !data/processed/.gitkeep
+
+# Power BI files containing locally imported data
+/powerbi/*.pbix
+
+# Local Power BI Performance Analyzer traces
+/powerbi/performance/*.json
+PowerBIPerformanceData*.json

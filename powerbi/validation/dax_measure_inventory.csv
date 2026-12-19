@@ -1,0 +1,26 @@
+﻿[Validation Check],[Actual],[Expected],[Status]
+Total Orders,99441,99441,PASS
+Calendar Days,1096,1096,PASS
+Delivered Orders,96478,96478,PASS
+Delivered Items,110197,110197,PASS
+Purchasing Customers,93358,93358,PASS
+Repeat Customers,2801,2801,PASS
+Participating Sellers,2970,2970,PASS
+Participating Products,32216,32216,PASS
+Merchandise Value,13221498.11,13221498.11,PASS
+Freight Value,2198275.64,2198275.64,PASS
+Recorded Payments,15422461.77,15422461.77,PASS
+Average Order Value,137.04,137.04,PASS
+Average Item Value,119.98,119.98,PASS
+Interstate Items,70331,70331,PASS
+Intrastate Items,39866,39866,PASS
+Distance Eligible Items,90276,90276,PASS
+Average Distance,584.39,584.39,PASS
+Delivery Eligible Orders,96470,96470,PASS
+On-Time Orders,89936,89936,PASS
+Late Orders,6534,6534,PASS
+Average Delivery Days,12.56,12.56,PASS
+Average Late Delay,10.62,10.62,PASS
+Reviewed Delivered Orders,95832,95832,PASS
+Average Review Score,4.16,4.16,PASS
+RFM Customers,93358,93358,PASS

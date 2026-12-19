@@ -240,3 +240,27 @@ P-values returned as floating-point zero are below the numerical reporting limit
 ### 12.5 Phase 7 verification
 
 Initial analytical-view checks passed 20/20. Final consolidated checks passed 18/18; `python -m pip check` reported no broken requirements. The project owner confirmed a complete fresh-kernel notebook execution in the project `.venv`. Preserve the notebook, extraction helper and documentation as reproducible evidence, and revalidate after changes to the source snapshot or analytical logic.
+
+## 13. Power BI filter context and reporting conventions
+
+The [report guide](powerbi_dashboard_report.md) explains how to interpret the five pages. The [implementation notes](powerbi_implementation.md) describe the relationships and refresh checks.
+
+| Measure or visual | Calculation and scope |
+|---|---|
+| Delivered Order Share | Delivered order count divided by all orders with the status filter removed. Purchase dates and customer geography remain in scope. |
+| On-Time Delivery Rate | On-time orders divided by orders classified as on-time or late. Eight delivered orders lack eligible delivery status in the baseline. |
+| Average Late Delay | Mean calendar days past the estimated date for late orders only. On-time rows have blank delay. |
+| Review Coverage | Reviewed delivered orders divided by delivered orders. Status comparisons also require a valid delivery classification. |
+| Positive / Negative Review Rate | Scores 4–5 or 1–2 divided by all reviewed delivered orders within the group. Scores of 3 stay in the denominator. |
+| Average Order Value | Delivered order merchandise divided by delivered orders at order grain. |
+| Average Item Value | Delivered item merchandise divided by delivered items in the selected item context. |
+| Delivered Orders with Selected Items | Distinct delivered order IDs in the filtered item table. An order can contribute to multiple categories or sellers. |
+| Merchandise per Participating Order | Merchandise from the selected items divided by orders containing those items. |
+| Repeat Purchase Rate | Customers with at least two delivered orders in the active context divided by purchasing customers in that context. Use customer_unique_id. |
+| RFM Snapshot Customer Share | Segment customers divided by all customers in the disconnected historical snapshot. Segment assignments stay fixed across slicer changes. |
+| Cumulative seller share curve | At each integer percentage p, include the first ceil(p × participating sellers / 100) sellers ordered by merchandise descending and seller ID ascending. Divide their merchandise by total participating seller merchandise. |
+| Interstate Item Share | Interstate items divided by interstate plus intrastate items. Exclude unknown state pairs. |
+| Distance Analysis Coverage | Delivered items with a nonblank eligible distance divided by all delivered items. Zero kilometres is valid. |
+| Monthly growth | Change divided by prior-period merchandise. Compare full months within January 2017–August 2018. Unavailable comparisons and zero denominators return blank. |
+
+The fixed January–August comparison ignores the Date slicer. State and category selections still apply. The 93.23% delivery reference line and the 75.7% freight subtitle are historical benchmarks.
