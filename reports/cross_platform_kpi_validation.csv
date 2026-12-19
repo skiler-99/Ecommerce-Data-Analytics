@@ -1,0 +1,26 @@
+metric,unit,mysql,python_eda,power_bi,streamlit,sources_compared,result
+Total orders,count,99441,99441,99441,99441,4,MATCH
+Calendar days,days,,,1096,,1,MODEL_ONLY
+Delivered orders,count,96478,96478,96478,96478,4,MATCH
+Delivered items,count,110197,110197,110197,110197,4,MATCH
+Purchasing customers,count,93358,93358,93358,93358,4,MATCH
+Repeat customers,count,2801,2801,2801,2801,4,MATCH
+Participating sellers,count,2970,2970,2970,2970,4,MATCH
+Participating products,count,,32216,32216,32216,3,MATCH
+Merchandise value,BRL,13221498.11,13221498.11,13221498.11,13221498.11,4,MATCH
+Freight value,BRL,2198275.64,2198275.64,2198275.64,,3,MATCH
+Recorded payments,BRL,15422461.77,15422461.77,15422461.77,,3,MATCH
+Average order value,BRL,137.04,137.04,137.04,137.04,4,MATCH
+Average item value,BRL,119.98,119.98,119.98,119.98,4,MATCH
+Interstate items,count,70331,70331,70331,70331,4,MATCH
+Intrastate items,count,39866,39866,39866,39866,4,MATCH
+Distance eligible items,count,90276,90276,90276,90276,4,MATCH
+Average distance,km,,584.39,584.39,584.39,3,MATCH
+Delivery eligible orders,count,96470,96470,96470,96470,4,MATCH
+On-time orders,count,89936,89936,89936,89936,4,MATCH
+Late orders,count,6534,6534,6534,6534,4,MATCH
+Average delivery days,days,12.56,12.56,12.56,12.56,4,MATCH
+Average late delay,days,10.62,10.62,10.62,10.62,4,MATCH
+Reviewed delivered orders,count,95832,95832,95832,95832,4,MATCH
+Average review score,points,4.16,4.16,4.16,4.16,4,MATCH
+RFM customers,count,,93358,93358,93358,3,MATCH
