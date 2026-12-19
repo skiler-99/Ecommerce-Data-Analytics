@@ -1,0 +1,13 @@
+flowchart TD
+    DB[(MySQL tables and views)] --> Session[Python database session]
+    Session --> Services[Page services and cached results]
+    Services --> App[Streamlit navigation and shared UI]
+    App --> Analytics[Five analytical pages]
+    App --> Tools[Data Explorer and Data Validation]
+    RFM[Historical RFM CSV] --> Segments[Seven fixed segments]
+    Segments --> CS[Customers and Sellers]
+    Analytics --> CS
+    classDef navy fill:#142f50,color:#fff
+    classDef green fill:#146c60,color:#fff
+    class DB,App navy
+    class Services,Segments,Analytics green

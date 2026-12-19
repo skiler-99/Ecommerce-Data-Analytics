@@ -1,0 +1,15 @@
+flowchart TD
+    Choice[Orders or Order items] --> Check{Fresh cache entry?}
+    Check -->|Yes| Hit[Reuse prepared rows]
+    Check -->|No or refresh| Query[Read the selected view]
+    Query --> Store[Check keys and dates then cache for 10 minutes]
+    Hit --> Filter[Filter and search]
+    Store --> Filter
+    Filter --> Metrics[Metrics across matches]
+    Filter --> Columns[Select columns]
+    Columns --> Preview["Preview 100, 500 or 1000 rows"]
+    Columns --> Download[Export every match on click]
+    classDef navy fill:#142f50,color:#fff
+    classDef green fill:#146c60,color:#fff
+    class Check,Choice navy
+    class Hit,Download,Filter green
