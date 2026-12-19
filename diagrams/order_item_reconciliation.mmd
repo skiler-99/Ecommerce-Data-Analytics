@@ -1,0 +1,8 @@
+flowchart TB
+    A["vw_order_financials · 99,441 orders"] -->|delivered| B["96,478 orders"]
+    C["vw_order_item_details · 112,650 items"] -->|delivered| D["110,197 items"]
+    B --> E["SUM(total_item_price) · R$ 13,221,498.11"]
+    D --> F["SUM(price) · R$ 13,221,498.11"]
+    E --> G["Merchandise difference · R$ 0.00"]
+    F --> G
+    G --> H["R$ 137.04 per order · R$ 119.98 per item"]

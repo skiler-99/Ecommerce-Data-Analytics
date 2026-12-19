@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img"><title>From Olist orders to dashboards</title><desc>MySQL supplies the transaction data. Python also exports a historical customer segment file for both dashboards.</desc>
+<rect x="0" y="0" width="1600" height="900" fill="#F3F7FA" rx="0" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1600" height="163" fill="#132F4A" rx="0" stroke="none" stroke-width="2"/>
+<text x="56" y="41" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" fill="#7CE0CA" text-anchor="start">OLIST    /    E-COMMERCE ANALYTICS</text>
+<text x="1445" y="41" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="start">01 / 02</text>
+<text x="54" y="98" font-family="DejaVu Sans, sans-serif" font-size="44" font-weight="700" fill="#FFFFFF" text-anchor="start">From Olist orders to dashboards</text>
+<text x="56" y="137" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#DCEAF4" text-anchor="start">MySQL supplies the transaction data. Python also exports a historical customer segment file for both dashboards.</text>
+<rect x="56" y="202" width="402" height="170" fill="#FFFFFF" rx="15" stroke="#D5E1E9" stroke-width="2"/>
+<rect x="78" y="224" width="7" height="20" fill="#305F9D" rx="3" stroke="none" stroke-width="2"/>
+<text x="97" y="241" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#305F9D" text-anchor="start">01   SOURCE</text>
+<text x="78" y="284" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="700" fill="#132F4A" text-anchor="start">Olist marketplace</text>
+<text x="78" y="321" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">9 original CSV files</text>
+<text x="78" y="350" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">1,550,922 source rows</text>
+<rect x="540" y="202" width="446" height="170" fill="#FFFFFF" rx="15" stroke="#D5E1E9" stroke-width="2"/>
+<rect x="562" y="224" width="7" height="20" fill="#305F9D" rx="3" stroke="none" stroke-width="2"/>
+<text x="581" y="241" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#305F9D" text-anchor="start">02   PREPARATION</text>
+<text x="562" y="284" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="700" fill="#132F4A" text-anchor="start">Python &amp; pandas</text>
+<text x="562" y="321" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">Clean, enrich and validate keys</text>
+<text x="562" y="350" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">Verify processed CSV round trips</text>
+<rect x="1068" y="202" width="476" height="170" fill="#FFFFFF" rx="15" stroke="#D5E1E9" stroke-width="2"/>
+<rect x="1090" y="224" width="7" height="20" fill="#0B7166" rx="3" stroke="none" stroke-width="2"/>
+<text x="1109" y="241" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#0B7166" text-anchor="start">03   STORAGE</text>
+<text x="1090" y="284" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="700" fill="#132F4A" text-anchor="start">MySQL 8</text>
+<text x="1090" y="321" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">10 tables  /  1,308,108 rows</text>
+<text x="1090" y="350" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">Separate order and item views</text>
+<path d="M458 287 h72" stroke="#305F9D" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>
+<path transform="translate(540 287) rotate(-90)" fill="#305F9D" d="M-10 -14 H10 L0 0Z"/>
+<path d="M986 287 h72" stroke="#305F9D" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>
+<path transform="translate(1068 287) rotate(-90)" fill="#305F9D" d="M-10 -14 H10 L0 0Z"/>
+<path d="M1306 372 V432 M230 432 H1370" stroke="#305F9D" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M230 432 V483" stroke="#305F9D" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>
+<path transform="translate(230 495) rotate(0)" fill="#305F9D" d="M-10 -14 H10 L0 0Z"/>
+<rect x="56" y="495" width="348" height="170" fill="#FFFFFF" rx="15" stroke="#D5E1E9" stroke-width="2"/>
+<rect x="78" y="517" width="7" height="20" fill="#305F9D" rx="3" stroke="none" stroke-width="2"/>
+<text x="97" y="534" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#305F9D" text-anchor="start">ANALYSIS</text>
+<text x="78" y="577" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="700" fill="#132F4A" text-anchor="start">SQL analytics</text>
+<text x="78" y="614" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">9 business scripts</text>
+<text x="78" y="643" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">Sales, freight and reviews</text>
+<path d="M610 432 V483" stroke="#305F9D" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>
+<path transform="translate(610 495) rotate(0)" fill="#305F9D" d="M-10 -14 H10 L0 0Z"/>
+<rect x="436" y="495" width="348" height="170" fill="#FFFFFF" rx="15" stroke="#D5E1E9" stroke-width="2"/>
+<rect x="458" y="517" width="7" height="20" fill="#305F9D" rx="3" stroke="none" stroke-width="2"/>
+<text x="477" y="534" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#305F9D" text-anchor="start">ANALYSIS</text>
+<text x="458" y="577" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="700" fill="#132F4A" text-anchor="start">Python EDA</text>
+<text x="458" y="614" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">Statistical tests and</text>
+<text x="458" y="643" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">customer segmentation</text>
+<path d="M990 432 V483" stroke="#305F9D" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>
+<path transform="translate(990 495) rotate(0)" fill="#305F9D" d="M-10 -14 H10 L0 0Z"/>
+<rect x="816" y="495" width="348" height="170" fill="#FFFFFF" rx="15" stroke="#D5E1E9" stroke-width="2"/>
+<rect x="838" y="517" width="7" height="20" fill="#0B7166" rx="3" stroke="none" stroke-width="2"/>
+<text x="857" y="534" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#0B7166" text-anchor="start">REPORTING</text>
+<text x="838" y="577" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="700" fill="#132F4A" text-anchor="start">Power BI</text>
+<text x="838" y="614" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">5 interactive pages</text>
+<text x="838" y="643" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">50 DAX measures</text>
+<path d="M1370 432 V483" stroke="#305F9D" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>
+<path transform="translate(1370 495) rotate(0)" fill="#305F9D" d="M-10 -14 H10 L0 0Z"/>
+<rect x="1196" y="495" width="348" height="170" fill="#FFFFFF" rx="15" stroke="#D5E1E9" stroke-width="2"/>
+<rect x="1218" y="517" width="7" height="20" fill="#0B7166" rx="3" stroke="none" stroke-width="2"/>
+<text x="1237" y="534" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#0B7166" text-anchor="start">REPORTING</text>
+<text x="1218" y="577" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="700" fill="#132F4A" text-anchor="start">Streamlit</text>
+<text x="1218" y="614" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">5 analytics pages</text>
+<text x="1218" y="643" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">Explorer and validation</text>
+<path d="M610 665 V752 H730 M959 752 H1370 V679 M990 752 V679" stroke="#0B7166" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="10 6"/>
+<path d="M990 666 l-10 15 h20Z" fill="#0B7166"/>
+<path d="M1370 666 l-10 15 h20Z" fill="#0B7166"/>
+<rect x="659" y="707" width="300" height="89" fill="#D8F1EB" rx="16" stroke="none" stroke-width="2"/>
+<text x="809" y="744" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#0B7166" text-anchor="middle">RFM snapshot</text>
+<text x="809" y="773" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#0B7166" text-anchor="middle">7 customer segments</text>
+<path d="M56 854 H111" stroke="#305F9D" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="127" y="861" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#3D566C" text-anchor="start">Primary data flow</text>
+<path d="M389 854 H444" stroke="#0B7166" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="10 6"/>
+<text x="460" y="861" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#3D566C" text-anchor="start">Separate CSV refresh</text>
+<text x="885" y="861" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#3D566C" text-anchor="start">RFM = recency, frequency and monetary value</text>
+</svg>

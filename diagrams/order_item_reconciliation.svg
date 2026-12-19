@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img"><title>How order and item totals reconcile</title><desc>The two views count different things. Filter each to delivered status and compare merchandise at the same level.</desc>
+<rect x="0" y="0" width="1600" height="900" fill="#F3F7FA" rx="0" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1600" height="163" fill="#132F4A" rx="0" stroke="none" stroke-width="2"/>
+<text x="56" y="41" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" fill="#7CE0CA" text-anchor="start">OLIST    /    E-COMMERCE ANALYTICS</text>
+<text x="1445" y="41" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="start">02 / 02</text>
+<text x="54" y="98" font-family="DejaVu Sans, sans-serif" font-size="44" font-weight="700" fill="#FFFFFF" text-anchor="start">How order and item totals reconcile</text>
+<text x="56" y="137" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#DCEAF4" text-anchor="start">The two views count different things. Filter each to delivered status and compare merchandise at the same level.</text>
+<rect x="56" y="199" width="718" height="170" fill="#FFFFFF" rx="15" stroke="#D5E1E9" stroke-width="2"/>
+<rect x="78" y="221" width="7" height="20" fill="#305F9D" rx="3" stroke="none" stroke-width="2"/>
+<text x="97" y="238" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#305F9D" text-anchor="start">ORDER VIEW</text>
+<text x="78" y="281" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="700" fill="#132F4A" text-anchor="start">vw_order_financials</text>
+<text x="78" y="318" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">99,441 orders</text>
+<text x="78" y="347" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">One row per order</text>
+<path d="M415 369 v41" stroke="#305F9D" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>
+<path transform="translate(415 421) rotate(0)" fill="#305F9D" d="M-10 -14 H10 L0 0Z"/>
+<rect x="56" y="422" width="718" height="130" fill="#FFFFFF" rx="15" stroke="#D5E1E9" stroke-width="2"/>
+<text x="82" y="470" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="700" fill="#305F9D" text-anchor="start">96,478 delivered orders</text>
+<text x="82" y="519" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#3D566C" text-anchor="start">SUM(total_item_price)</text>
+<text x="458" y="519" font-family="DejaVu Sans, sans-serif" font-size="25" font-weight="700" fill="#132F4A" text-anchor="start">R$ 13,221,498.11</text>
+<path d="M415 552 V594 H800" stroke="#305F9D" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="826" y="199" width="718" height="170" fill="#FFFFFF" rx="15" stroke="#D5E1E9" stroke-width="2"/>
+<rect x="848" y="221" width="7" height="20" fill="#0B7166" rx="3" stroke="none" stroke-width="2"/>
+<text x="867" y="238" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#0B7166" text-anchor="start">ITEM VIEW</text>
+<text x="848" y="281" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="700" fill="#132F4A" text-anchor="start">vw_order_item_details</text>
+<text x="848" y="318" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">112,650 items</text>
+<text x="848" y="347" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#3D566C" text-anchor="start">One row per order and item ID pair</text>
+<path d="M1185 369 v41" stroke="#0B7166" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>
+<path transform="translate(1185 421) rotate(0)" fill="#0B7166" d="M-10 -14 H10 L0 0Z"/>
+<rect x="826" y="422" width="718" height="130" fill="#FFFFFF" rx="15" stroke="#D5E1E9" stroke-width="2"/>
+<text x="852" y="470" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="700" fill="#0B7166" text-anchor="start">110,197 delivered items</text>
+<text x="852" y="519" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#3D566C" text-anchor="start">SUM(price)</text>
+<text x="1228" y="519" font-family="DejaVu Sans, sans-serif" font-size="25" font-weight="700" fill="#132F4A" text-anchor="start">R$ 13,221,498.11</text>
+<path d="M1185 552 V594 H800" stroke="#0B7166" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M800 594 v31" stroke="#132F4A" fill="none" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>
+<path transform="translate(800 637) rotate(0)" fill="#132F4A" d="M-10 -14 H10 L0 0Z"/>
+<rect x="56" y="638" width="1488" height="132" fill="#132F4A" rx="16" stroke="none" stroke-width="2"/>
+<text x="800" y="689" font-family="DejaVu Sans, sans-serif" font-size="33" font-weight="700" fill="#FFFFFF" text-anchor="middle">R$ 0.00 difference across delivered merchandise totals</text>
+<text x="800" y="737" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#A6EBDC" text-anchor="middle">R$ 137.04 per delivered order     /     R$ 119.98 per delivered item     /     Freight excluded</text>
+<text x="56" y="826" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#132F4A" text-anchor="start">Why the counts differ</text>
+<text x="56" y="865" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#3D566C" text-anchor="start">98,666 orders have item rows. All 775 orders without items fall outside the delivered population.</text>
+</svg>

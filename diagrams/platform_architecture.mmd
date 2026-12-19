@@ -1,0 +1,10 @@
+flowchart TB
+    A["Olist · 9 CSV files"] --> B["Python · clean, enrich and verify"]
+    B --> C["MySQL 8 · 10 tables and 2 views"]
+    C --> D["SQL · 9 analytics scripts"]
+    C --> E["Python EDA and segmentation"]
+    C --> F["Power BI · 5 pages"]
+    C --> G["Streamlit · 7 pages"]
+    E -.-> R["rfm_segment_summary.csv · 7 segments"]
+    R -.-> F
+    R -.-> G
